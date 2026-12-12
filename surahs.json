@@ -1,0 +1,572 @@
+[
+  {
+    "ar": "الفاتحة",
+    "en": "Al-Fatihah",
+    "count": 7
+  },
+  {
+    "ar": "البقرة",
+    "en": "Al-Baqarah",
+    "count": 286
+  },
+  {
+    "ar": "آل عمران",
+    "en": "Ali Imran",
+    "count": 200
+  },
+  {
+    "ar": "النساء",
+    "en": "An-Nisa",
+    "count": 176
+  },
+  {
+    "ar": "المائدة",
+    "en": "Al-Maidah",
+    "count": 120
+  },
+  {
+    "ar": "الأنعام",
+    "en": "Al-Anam",
+    "count": 165
+  },
+  {
+    "ar": "الأعراف",
+    "en": "Al-Araf",
+    "count": 206
+  },
+  {
+    "ar": "الأنفال",
+    "en": "Al-Anfal",
+    "count": 75
+  },
+  {
+    "ar": "التوبة",
+    "en": "At-Tawbah",
+    "count": 129
+  },
+  {
+    "ar": "يونس",
+    "en": "Yunus",
+    "count": 109
+  },
+  {
+    "ar": "هود",
+    "en": "Hud",
+    "count": 123
+  },
+  {
+    "ar": "يوسف",
+    "en": "Yusuf",
+    "count": 111
+  },
+  {
+    "ar": "الرعد",
+    "en": "Ar-Rad",
+    "count": 43
+  },
+  {
+    "ar": "إبراهيم",
+    "en": "Ibrahim",
+    "count": 52
+  },
+  {
+    "ar": "الحجر",
+    "en": "Al-Hijr",
+    "count": 99
+  },
+  {
+    "ar": "النحل",
+    "en": "An-Nahl",
+    "count": 128
+  },
+  {
+    "ar": "الإسراء",
+    "en": "Al-Isra",
+    "count": 111
+  },
+  {
+    "ar": "الكهف",
+    "en": "Al-Kahf",
+    "count": 110
+  },
+  {
+    "ar": "مريم",
+    "en": "Maryam",
+    "count": 98
+  },
+  {
+    "ar": "طه",
+    "en": "Ta-Ha",
+    "count": 135
+  },
+  {
+    "ar": "الأنبياء",
+    "en": "Al-Anbiya",
+    "count": 112
+  },
+  {
+    "ar": "الحج",
+    "en": "Al-Hajj",
+    "count": 78
+  },
+  {
+    "ar": "المؤمنون",
+    "en": "Al-Muminun",
+    "count": 118
+  },
+  {
+    "ar": "النور",
+    "en": "An-Nur",
+    "count": 64
+  },
+  {
+    "ar": "الفرقان",
+    "en": "Al-Furqan",
+    "count": 77
+  },
+  {
+    "ar": "الشعراء",
+    "en": "Ash-Shuara",
+    "count": 227
+  },
+  {
+    "ar": "النمل",
+    "en": "An-Naml",
+    "count": 93
+  },
+  {
+    "ar": "القصص",
+    "en": "Al-Qasas",
+    "count": 88
+  },
+  {
+    "ar": "العنكبوت",
+    "en": "Al-Ankabut",
+    "count": 69
+  },
+  {
+    "ar": "الروم",
+    "en": "Ar-Rum",
+    "count": 60
+  },
+  {
+    "ar": "لقمان",
+    "en": "Luqman",
+    "count": 34
+  },
+  {
+    "ar": "السجدة",
+    "en": "As-Sajdah",
+    "count": 30
+  },
+  {
+    "ar": "الأحزاب",
+    "en": "Al-Ahzab",
+    "count": 73
+  },
+  {
+    "ar": "سبأ",
+    "en": "Saba",
+    "count": 54
+  },
+  {
+    "ar": "فاطر",
+    "en": "Fatir",
+    "count": 45
+  },
+  {
+    "ar": "يس",
+    "en": "Ya-Sin",
+    "count": 83
+  },
+  {
+    "ar": "الصافات",
+    "en": "As-Saffat",
+    "count": 182
+  },
+  {
+    "ar": "ص",
+    "en": "Sad",
+    "count": 88
+  },
+  {
+    "ar": "الزمر",
+    "en": "Az-Zumar",
+    "count": 75
+  },
+  {
+    "ar": "غافر",
+    "en": "Ghafir",
+    "count": 85
+  },
+  {
+    "ar": "فصلت",
+    "en": "Fussilat",
+    "count": 54
+  },
+  {
+    "ar": "الشورى",
+    "en": "Ash-Shura",
+    "count": 53
+  },
+  {
+    "ar": "الزخرف",
+    "en": "Az-Zukhruf",
+    "count": 89
+  },
+  {
+    "ar": "الدخان",
+    "en": "Ad-Dukhan",
+    "count": 59
+  },
+  {
+    "ar": "الجاثية",
+    "en": "Al-Jathiyah",
+    "count": 37
+  },
+  {
+    "ar": "الأحقاف",
+    "en": "Al-Ahqaf",
+    "count": 35
+  },
+  {
+    "ar": "محمد",
+    "en": "Muhammad",
+    "count": 38
+  },
+  {
+    "ar": "الفتح",
+    "en": "Al-Fath",
+    "count": 29
+  },
+  {
+    "ar": "الحجرات",
+    "en": "Al-Hujurat",
+    "count": 18
+  },
+  {
+    "ar": "ق",
+    "en": "Qaf",
+    "count": 45
+  },
+  {
+    "ar": "الذاريات",
+    "en": "Adh-Dhariyat",
+    "count": 60
+  },
+  {
+    "ar": "الطور",
+    "en": "At-Tur",
+    "count": 49
+  },
+  {
+    "ar": "النجم",
+    "en": "An-Najm",
+    "count": 62
+  },
+  {
+    "ar": "القمر",
+    "en": "Al-Qamar",
+    "count": 55
+  },
+  {
+    "ar": "الرحمن",
+    "en": "Ar-Rahman",
+    "count": 78
+  },
+  {
+    "ar": "الواقعة",
+    "en": "Al-Waqiah",
+    "count": 96
+  },
+  {
+    "ar": "الحديد",
+    "en": "Al-Hadid",
+    "count": 29
+  },
+  {
+    "ar": "المجادلة",
+    "en": "Al-Mujadilah",
+    "count": 22
+  },
+  {
+    "ar": "الحشر",
+    "en": "Al-Hashr",
+    "count": 24
+  },
+  {
+    "ar": "الممتحنة",
+    "en": "Al-Mumtahanah",
+    "count": 13
+  },
+  {
+    "ar": "الصف",
+    "en": "As-Saff",
+    "count": 14
+  },
+  {
+    "ar": "الجمعة",
+    "en": "Al-Jumuah",
+    "count": 11
+  },
+  {
+    "ar": "المنافقون",
+    "en": "Al-Munafiqun",
+    "count": 11
+  },
+  {
+    "ar": "التغابن",
+    "en": "At-Taghabun",
+    "count": 18
+  },
+  {
+    "ar": "الطلاق",
+    "en": "At-Talaq",
+    "count": 12
+  },
+  {
+    "ar": "التحريم",
+    "en": "At-Tahrim",
+    "count": 12
+  },
+  {
+    "ar": "الملك",
+    "en": "Al-Mulk",
+    "count": 30
+  },
+  {
+    "ar": "القلم",
+    "en": "Al-Qalam",
+    "count": 52
+  },
+  {
+    "ar": "الحاقة",
+    "en": "Al-Haqqah",
+    "count": 52
+  },
+  {
+    "ar": "المعارج",
+    "en": "Al-Maarij",
+    "count": 44
+  },
+  {
+    "ar": "نوح",
+    "en": "Nuh",
+    "count": 28
+  },
+  {
+    "ar": "الجن",
+    "en": "Al-Jinn",
+    "count": 28
+  },
+  {
+    "ar": "المزمل",
+    "en": "Al-Muzzammil",
+    "count": 20
+  },
+  {
+    "ar": "المدثر",
+    "en": "Al-Muddaththir",
+    "count": 56
+  },
+  {
+    "ar": "القيامة",
+    "en": "Al-Qiyamah",
+    "count": 40
+  },
+  {
+    "ar": "الإنسان",
+    "en": "Al-Insan",
+    "count": 31
+  },
+  {
+    "ar": "المرسلات",
+    "en": "Al-Mursalat",
+    "count": 50
+  },
+  {
+    "ar": "النبأ",
+    "en": "An-Naba",
+    "count": 40
+  },
+  {
+    "ar": "النازعات",
+    "en": "An-Naziat",
+    "count": 46
+  },
+  {
+    "ar": "عبس",
+    "en": "Abasa",
+    "count": 42
+  },
+  {
+    "ar": "التكوير",
+    "en": "At-Takwir",
+    "count": 29
+  },
+  {
+    "ar": "الانفطار",
+    "en": "Al-Infitar",
+    "count": 19
+  },
+  {
+    "ar": "المطففين",
+    "en": "Al-Mutaffifin",
+    "count": 36
+  },
+  {
+    "ar": "الانشقاق",
+    "en": "Al-Inshiqaq",
+    "count": 25
+  },
+  {
+    "ar": "البروج",
+    "en": "Al-Buruj",
+    "count": 22
+  },
+  {
+    "ar": "الطارق",
+    "en": "At-Tariq",
+    "count": 17
+  },
+  {
+    "ar": "الأعلى",
+    "en": "Al-Ala",
+    "count": 19
+  },
+  {
+    "ar": "الغاشية",
+    "en": "Al-Ghashiyah",
+    "count": 26
+  },
+  {
+    "ar": "الفجر",
+    "en": "Al-Fajr",
+    "count": 30
+  },
+  {
+    "ar": "البلد",
+    "en": "Al-Balad",
+    "count": 20
+  },
+  {
+    "ar": "الشمس",
+    "en": "Ash-Shams",
+    "count": 15
+  },
+  {
+    "ar": "الليل",
+    "en": "Al-Layl",
+    "count": 21
+  },
+  {
+    "ar": "الضحى",
+    "en": "Ad-Duha",
+    "count": 11
+  },
+  {
+    "ar": "الشرح",
+    "en": "Ash-Sharh",
+    "count": 8
+  },
+  {
+    "ar": "التين",
+    "en": "At-Tin",
+    "count": 8
+  },
+  {
+    "ar": "العلق",
+    "en": "Al-Alaq",
+    "count": 19
+  },
+  {
+    "ar": "القدر",
+    "en": "Al-Qadr",
+    "count": 5
+  },
+  {
+    "ar": "البينة",
+    "en": "Al-Bayyinah",
+    "count": 8
+  },
+  {
+    "ar": "الزلزلة",
+    "en": "Az-Zalzalah",
+    "count": 8
+  },
+  {
+    "ar": "العاديات",
+    "en": "Al-Adiyat",
+    "count": 11
+  },
+  {
+    "ar": "القارعة",
+    "en": "Al-Qariah",
+    "count": 11
+  },
+  {
+    "ar": "التكاثر",
+    "en": "At-Takathur",
+    "count": 8
+  },
+  {
+    "ar": "العصر",
+    "en": "Al-Asr",
+    "count": 3
+  },
+  {
+    "ar": "الهمزة",
+    "en": "Al-Humazah",
+    "count": 9
+  },
+  {
+    "ar": "الفيل",
+    "en": "Al-Fil",
+    "count": 5
+  },
+  {
+    "ar": "قريش",
+    "en": "Quraysh",
+    "count": 4
+  },
+  {
+    "ar": "الماعون",
+    "en": "Al-Maun",
+    "count": 7
+  },
+  {
+    "ar": "الكوثر",
+    "en": "Al-Kawthar",
+    "count": 3
+  },
+  {
+    "ar": "الكافرون",
+    "en": "Al-Kafirun",
+    "count": 6
+  },
+  {
+    "ar": "النصر",
+    "en": "An-Nasr",
+    "count": 3
+  },
+  {
+    "ar": "المسد",
+    "en": "Al-Masad",
+    "count": 5
+  },
+  {
+    "ar": "الإخلاص",
+    "en": "Al-Ikhlas",
+    "count": 4
+  },
+  {
+    "ar": "الفلق",
+    "en": "Al-Falaq",
+    "count": 5
+  },
+  {
+    "ar": "الناس",
+    "en": "An-Nas",
+    "count": 6
+  }
+]

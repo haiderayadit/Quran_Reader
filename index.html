@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://cdn.mualim.app; media-src blob: https://cdn.islamic.network https://everyayah.com https://cdn.mualim.app blob:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="ترتيل المصحف: قراءة القرآن الكريم والتفسير والاستماع إلى التلاوات">
+  <title>ترتيل المصحف · Quran Reader</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span class="brand-icon" data-icon="book" aria-hidden="true"></span>
+    <div><h1 data-en="Quran Reader">ترتيل المصحف</h1><p data-en="Read · Listen · Reflect">اقرأ · استمع · تدبّر</p></div>
+    <button id="night" class="icon-button" data-icon="moon" data-label-en="Switch light or dark theme" aria-label="تبديل المظهر الفاتح والداكن"></button>
+  </header>
+  <section id="home" class="screen">
+    <div class="dashboard">
+      <article class="hero">
+        <div class="hero-copy">
+          <p class="greeting" data-en="Peace be upon you">السلام عليكم ورحمة الله</p>
+          <h2 data-en="Continue reading">واصل القراءة</h2>
+          <p id="resumeTitle" class="resume-title"></p>
+          <p id="resumeDetail"></p>
+          <button id="resume" class="gold-button" data-en="Open Mushaf">افتح المصحف</button>
+        </div>
+      </article>
+      <div class="library">
+    <h2 class="section-title" data-en="Your library">مكتبتك</h2>
+    <div class="tiles">
+      <button data-go="reader"><span class="tile-icon" data-icon="book"></span><b data-en="Mushaf">المصحف</b><small data-en="114 surahs · offline">١١٤ سورة · دون إنترنت</small></button>
+      <button data-go="listen"><span class="tile-icon" data-icon="headphones"></span><b data-en="Recitations">التلاوات</b><small data-en="Listen and download">استمع ونزّل السور</small></button>
+      <button data-go="memory"><span class="tile-icon" data-icon="star"></span><b data-en="Memorization">الحفظ والمراجعة</b><small data-en="Practice at your pace">راجع محفوظك</small></button>
+      <button data-go="plans"><span class="tile-icon" data-icon="progress"></span><b data-en="My Khatmah">ختماتي</b><small id="homePlan" data-en="Your daily reading goal">وردك اليومي</small></button>
+      <button data-go="search"><span class="tile-icon" data-icon="search"></span><b data-en="Quran search">البحث القرآني</b><small data-en="Words, references and surahs">كلمات وآيات وسور</small></button>
+      <button data-go="saved"><span class="tile-icon" data-icon="bookmark"></span><b data-en="Bookmarks">المحفوظات</b><small data-en="Bookmarks and notes">علامات وملاحظات</small></button>
+    </div>
+      </div>
+      <article class="panel daily">
+        <div class="card-heading"><span class="motif" data-icon="star" aria-hidden="true"></span><h2 data-en="Verse of the day">آية اليوم</h2></div>
+        <p id="dailyAyah" class="quran" lang="ar" dir="rtl"></p>
+        <div class="card-footer"><small id="dailyRef"></small><button id="dailyOpen" data-en="Open verse">افتح الآية</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="reader" class="screen" hidden>
+    <div class="section-heading"><h2 data-en="Mushaf">المصحف</h2><button id="focus" data-en="Focus mode">وضع التركيز</button></div>
+    <div class="controls panel">
+      <div class="options">
+        <label><span data-en="Surah">السورة</span><select id="surah"></select></label>
+        <label><span data-en="Reciter">القارئ</span><select id="reciter"></select></label>
+      </div>
+      <div class="actions">
+        <button id="goAyah" data-en="Go to ayah">انتقل لآية</button>
+        <button id="bookmark" data-en="Bookmark">حفظ العلامة</button>
+        <button id="note" data-en="Add note">إضافة ملاحظة</button>
+        <button id="tafsirJump" data-en="Tafsir">التفسير</button>
+        <button id="readerAmbient" data-en="Full screen recitation">عرض الآية بملء الشاشة</button>
+        <label><input type="checkbox" id="singleAyah" checked><span data-en="Play selected ayah only">تشغيل الآية المحددة فقط</span></label>
+        <button id="readPlay" data-en="Play verse">استمع للآية</button>
+        <button id="followRecitation" aria-pressed="false" data-en="Follow recitation" hidden>متابعة التلاوة</button>
+      </div>
+      <div class="actions"><button id="markRead" data-en="Mark through this ayah as read">تأكيد القراءة حتى هذه الآية</button></div>
+      <p id="readerNotice" role="status"></p>
+    </div>
+    <div class="reading-layout">
+    <section class="mushaf" lang="ar" dir="rtl">
+      <div class="mushaf-heading"><span data-icon="star" aria-hidden="true"></span><h2 id="title"></h2><span data-icon="star" aria-hidden="true"></span></div>
+      <div id="verses"></div>
+    </section>
+    <details id="exegesis" class="panel">
+      <summary id="tafsirTitle">تفسير الآية</summary>
+      <label><span data-en="Tafsir source">مصدر التفسير</span><select id="edition"><option value="ar-tafsir-muyassar" data-en="Al-Tafsir Al-Muyassar">التفسير الميسّر</option><option value="ar-tafseer-al-saddi" data-en="Tafsir Al-Sa‘di">تفسير السعدي</option></select></label>
+      <p id="tafsirSelected" class="quran" dir="rtl"></p>
+      <div id="explanation" lang="ar" dir="rtl" tabindex="0" aria-live="polite"></div>
+    </details>
+    </div>
+
+  </section>
+
+  <section id="listen" class="screen" hidden>
+    <h2 class="screen-title" data-en="Recitations">التلاوات</h2>
+    <article class="audio-card">
+      <span class="album-art" data-icon="headphones" aria-hidden="true"></span>
+      <div class="audio-content">
+        <p data-en="Now listening">الاستماع إلى التلاوة</p>
+        <h3 id="audioSummary"></h3>
+        <p id="audioVerse" role="status"></p><p id="liveAyah" class="quran" dir="rtl"></p><button id="ambientOpen" data-en="Full screen recitation">عرض الآية بملء الشاشة</button>
+        <label for="seek" data-en="Playback position">موضع التشغيل</label>
+        <input id="seek" type="range" value="0" min="0" max="1" disabled>
+        <div class="seek-times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+        <div class="transport">
+          <button id="audioPrev" class="icon-button" data-icon="previous" data-label-en="Previous ayah" aria-label="الآية السابقة"></button>
+          <button id="audioPlay" class="icon-button play-main" data-icon="play" data-label-en="Play" aria-label="تشغيل"></button>
+          <button id="audioNext" class="icon-button" data-icon="next" data-label-en="Next ayah" aria-label="الآية التالية"></button>
+        </div>
+        <div class="audio-options">
+          <button id="repeat" aria-pressed="false" data-en="Repeat ayah">كرّر الآية</button>
+          <label><span data-en="Speed">السرعة</span><select id="speed" aria-label="سرعة التلاوة" data-label-en="Playback speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+          <label><span data-en="Sleep timer">مؤقّت النوم</span><select id="sleep"><option value="0" data-en="Off">متوقف</option><option value="15" data-en="15 min">١٥ دقيقة</option><option value="30" data-en="30 min">٣٠ دقيقة</option><option value="60" data-en="60 min">٦٠ دقيقة</option></select></label>
+        </div>
+      </div>
+    </article>
+    <div class="panel">
+      <h3 data-en="Choose a recitation">اختر التلاوة</h3>
+      <div class="options">
+        <label><span data-en="Surah">السورة</span><select id="audioSurah"></select></label>
+        <label><span data-en="Reciter">القارئ</span><select id="audioReciter"></select></label>
+      </div>
+      <div class="actions">
+        <button id="playSelection" class="primary" data-en="Play selection">شغّل التلاوة المختارة</button>
+        <button id="download" data-en="Download surah">تنزيل السورة</button>
+        <button id="remove" data-en="Delete download" hidden>حذف التنزيل</button>
+      </div>
+      <p id="downloadStatus" role="status"></p>
+    </div>
+    <div class="panel archive-panel">
+      <h3 data-en="Reciter gallery">مكتبة القراء المصورة</h3>
+      <p data-en="Full recordings from external archives; verse timing is not available.">اختر القارئ من البطاقات. تسجيلات عمار العبيدي ونامق مصطفى للسور الكاملة دون مزامنة الآيات.</p>
+      <div id="reciterGallery" class="reciter-gallery"></div><p id="catalogCredit" role="status"></p>
+      <label><span data-en="Play a recording from your device (no ayah synchronization)">تشغيل تسجيل من جهازك (دون مزامنة الآيات)</span><input id="archiveFile" type="file" accept="audio/*,.mp3,.opus,.m4a"></label>
+      <audio id="archiveAudio" controls preload="none" hidden></audio>
+      <p id="archiveStatus" role="status"></p>
+    </div>
+  </section>
+
+  <section id="search" class="screen" hidden>
+    <h2 class="screen-title" data-en="Quran search">البحث القرآني</h2>
+    <div class="panel">
+      <label for="query" data-en="Search Arabic words, surah names or references (e.g. 2:255)">ابحث عن كلمة أو سورة أو مرجع (مثال: ٢:٢٥٥)</label>
+      <input id="query" type="search" autocomplete="off">
+      <p id="searchStatus" role="status"></p>
+      <div id="results"></div>
+      <button id="moreResults" hidden data-en="More results">المزيد من النتائج</button>
+    </div>
+  </section>
+
+  <section id="plans" class="screen" hidden>
+    <h2 class="screen-title" data-en="My Khatmah">ختماتي</h2>
+    <div class="panel plan-card">
+      <div class="card-heading"><span class="motif" data-icon="progress" aria-hidden="true"></span><h3 data-en="Reading progress">تقدم الختمة</h3></div>
+      <output id="planPercent">٠٪</output>
+      <progress id="planProgress" max="6236" value="0" aria-label="تقدم الختمة" data-label-en="Khatmah progress"></progress>
+      <div id="planSummary" aria-live="polite"></div>
+      <div class="actions"><button id="continuePlan" class="primary" hidden data-en="Continue Khatmah">متابعة الختمة</button><button id="undoPlan" hidden data-en="Undo last update">تراجع عن آخر تحديث</button></div>
+    </div>
+    <div class="panel">
+      <h3 data-en="Plan your reading">خطّط لقراءتك</h3>
+      <p data-en="Set a deadline and confirm each portion as you read. Progress is counted in verses.">حدّد مدة الختمة وأكّد إكمال الورد عند القراءة. يُحسب التقدم بالآيات.</p>
+      <label><span data-en="Duration (days)">المدة بالأيام</span><input id="planDays" type="number" min="1" max="3650" value="30"></label>
+      <div class="actions"><button id="startPlan" data-en="Create or reset plan">إنشاء الخطة أو البدء من جديد</button><button id="extendPlan" data-en="Adjust time remaining">إعادة توزيع المتبقي</button></div>
+    </div>
+  </section>
+
+  <section id="memory" class="screen" hidden>
+    <h2 class="screen-title" data-en="Memorization">الحفظ والمراجعة</h2>
+    <div class="panel memory-card">
+      <label><span data-en="Surah">السورة</span><select id="memSurah"></select></label>
+      <div class="practice-nav"><button id="memPrev" data-en="Previous">السابق</button><span id="memPosition" dir="ltr"></span><button id="memNext" data-en="Next">التالي</button></div>
+      <div id="memText" class="practice"></div>
+      <div class="actions">
+        <button id="memReveal" aria-pressed="false" data-en="Reveal verse">أظهر الآية</button>
+        <button id="memListen" data-en="Listen to verse">استمع للآية</button>
+      </div>
+      <div class="actions">
+        <button id="memAgain" data-en="Review again">أحتاج إلى مراجعة</button>
+        <button id="memGood" class="primary" data-en="Remembered">حفظتها</button>
+      </div>
+      <p id="memStatus" role="status"></p>
+      <button id="memDue" data-en="Next due review">المراجعة المستحقة التالية</button>
+    </div>
+  </section>
+
+  <section id="saved" class="screen" hidden>
+    <h2 class="screen-title" data-en="Bookmarks and notes">العلامات والملاحظات</h2>
+    <div class="panel" id="savedList"></div>
+  </section>
+
+  <section id="settings" class="screen" hidden>
+    <h2 class="screen-title" data-en="More">المزيد</h2>
+    <div class="panel">
+      <h3 data-en="Reading preferences">تفضيلات القراءة</h3>
+      <div class="options">
+        <label><span data-en="Interface language">لغة الواجهة</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+        <label><span data-en="Theme">المظهر</span><select id="themeChoice"><option value="day" data-en="Ivory · Light">عاجي · فاتح</option><option value="night" data-en="Emerald · Dark">زمردي · داكن</option><option value="midnight" data-en="Midnight blue">أزرق ليلي</option><option value="black">AMOLED</option><option value="system" data-en="System">مظهر النظام</option></select></label>
+        <label><span data-en="Quran text size">حجم خط المصحف</span><select id="fontChoice"><option value="normal" data-en="Standard">عادي</option><option value="large" data-en="Large">كبير</option><option value="xl" data-en="Extra large">كبير جداً</option></select></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-en="Local data">البيانات المحلية</h3>
+      <div class="actions"><button id="exportData" data-en="Show backup">عرض النسخة الاحتياطية</button><button id="importData" data-en="Restore backup">استعادة نسخة</button></div>
+      <textarea id="backupText" rows="5" aria-label="نص النسخة الاحتياطية" data-label-en="Backup data" hidden></textarea>
+      <button id="restoreConfirm" hidden data-en="Apply backup">اعتماد النسخة</button>
+      <p id="backupStatus" role="status"></p>
+    </div>
+    <details class="credits panel">
+      <summary data-en="Content sources and licenses">مصادر المحتوى والتراخيص</summary>
+      <p data-en="Quran text: Tanzil Project (tanzil.net), CC BY 3.0. Arabic text font: Amiri, SIL OFL.">نص القرآن من مشروع Tanzil ‏(tanzil.net) بترخيص CC BY 3.0. خط Amiri بترخيص SIL OFL.</p>
+      <p data-en="Recitations: Islamic Network, EveryAyah (Abdul Basit), and Quranic Recitation Data by zaibihassan, hosted by Mualim (Iraqi reciters). Online tafsir: spa5k/tafsir_api.">التلاوات من Islamic Network وEveryAyah (عبد الباسط) ومجموعة Quranic Recitation Data من zaibihassan عبر Mualim (القراء العراقيون). التفسير عبر الإنترنت من spa5k/tafsir_api.</p>
+    </details>
+  </section>
+</main>
+<aside class="dock">
+  <div id="mini" class="mini-player" hidden>
+    <button id="openAudio" data-go="listen" class="mini-title">
+      <span class="mini-art" data-icon="headphones" aria-hidden="true"></span>
+      <span><strong id="miniTitle"></strong><small id="position"></small></span>
+    </button>
+    <button id="play" class="icon-button" data-icon="play" data-label-en="Play" aria-label="تشغيل"></button>
+    <button id="next" class="icon-button" data-icon="next" data-label-en="Next ayah" aria-label="الآية التالية"></button>
+  </div>
+  <p id="playStatus" role="status"></p>
+  <nav aria-label="التنقل الرئيسي" data-label-en="Main navigation">
+    <button data-go="home"><span data-icon="home"></span><b data-en="Home">الرئيسية</b></button>
+    <button data-go="reader"><span data-icon="book"></span><b data-en="Mushaf">المصحف</b></button>
+    <button data-go="listen"><span data-icon="headphones"></span><b data-en="Listen">استماع</b></button>
+    <button data-go="plans"><span data-icon="progress"></span><b data-en="Khatmah">ختماتي</b></button>
+    <button data-go="settings"><span data-icon="settings"></span><b data-en="More">المزيد</b></button>
+  </nav>
+</aside>
+<script src="quran.js"></script>
+<script src="surah-names.js"></script>
+<script src="icons.js"></script>
+<script src="catalog.js"></script><script src="web-player.js"></script>
+<script src="reader.js"></script>
+<script src="features.js"></script>
+
+<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js"></script><script src="archive.js"></script><script src="gallery.js"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js"></script></body>
+</html>
+
+
+

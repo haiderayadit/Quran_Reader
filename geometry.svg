@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+  <defs>
+    <pattern id="tiles" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M60 7l16 16h21v21l16 16-16 16v21H76l-16 16-16-16H23V76L7 60l16-16V23h21z M0 24l24-24m72 0 24 24m0 72-24 24m-72 0L0 96" fill="none" stroke="#d8be83" stroke-opacity=".23" stroke-width="1"/>
+      <path d="M60 29l31 31-31 31-31-31z M60 42l18 18-18 18-18-18z" fill="none" stroke="#d8be83" stroke-opacity=".18" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="mask"><rect width="480" height="480" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="480" height="480" fill="url(#tiles)" mask="url(#mask)"/>
+</svg>
