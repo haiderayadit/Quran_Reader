@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://cdn.mualim.app; media-src blob: https://cdn.islamic.network https://everyayah.com https://cdn.mualim.app blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://media.way2quran.com https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="description" content="ترتيل المصحف: قراءة القرآن الكريم والتفسير والاستماع إلى التلاوات">
-  <title>ترتيل المصحف · Quran Reader</title>
+  <meta name="author" content="حيدر النقاش">
+  <meta name="copyright" content="حيدر النقاش — جميع الحقوق محفوظة">
+  <title>ترتيل المصحف · Quran Reader 4.1</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,6 +17,42 @@
     <div><h1 data-en="Quran Reader">ترتيل المصحف</h1><p data-en="Read · Listen · Reflect">اقرأ · استمع · تدبّر</p></div>
     <button id="night" class="icon-button" data-icon="moon" data-label-en="Switch light or dark theme" aria-label="تبديل المظهر الفاتح والداكن"></button>
   </header>
+  <section class="site-summary" aria-label="التاريخ وإحصاءات الموقع" data-label-en="Date and site visits">
+    <div class="summary-heading">
+      <span class="summary-spark" aria-hidden="true">✦</span>
+      <p data-en="Today with the Holy Quran">اليوم مع القرآن الكريم</p>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <span class="summary-symbol" aria-hidden="true">☾</span>
+        <div class="summary-content">
+          <span class="summary-label" data-en="Hijri date">التاريخ الهجري</span>
+          <time class="summary-value" id="hijriDate" aria-live="off">جارٍ حساب التاريخ...</time>
+          <small id="hijriNote" data-en="Umm al-Qura calendar · Local moon sighting can differ">تقويم أم القرى · قد يختلف حسب رؤية الهلال المحلية</small>
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="summary-symbol" aria-hidden="true">▣</span>
+        <div class="summary-content">
+          <span class="summary-label" data-en="Gregorian date">التاريخ الميلادي</span>
+          <time class="summary-value" id="gregorianDate" aria-live="off">جارٍ حساب التاريخ...</time>
+          <small data-en="Based on your device's date and time">بحسب تاريخ ووقت جهازك</small>
+        </div>
+      </div>
+      <div class="summary-item summary-visits">
+        <span class="summary-symbol" aria-hidden="true">◉</span>
+        <div class="summary-content">
+          <span class="summary-label" data-en="Website visits">زيارات الموقع</span>
+          <div class="summary-visitor-wrap" aria-live="off">
+            <img id="siteVisitsBadge" class="summary-visitor-badge" alt="عداد زيارات الموقع" data-label-en="Website visit counter" width="118" height="22" decoding="async" referrerpolicy="no-referrer" hidden>
+            <span class="summary-visitor-status" id="siteVisitsStatus" data-en="The counter activates on the published site">يُفعَّل العداد على الموقع المنشور</span>
+          </div>
+          <small data-en="Page visits since counter activation, not unique people">زيارات الصفحة منذ تفعيل العداد، وليست أشخاصاً فريدين</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="home" class="screen">
     <div class="dashboard">
       <article class="hero">
@@ -87,7 +125,7 @@
       <div class="audio-content">
         <p data-en="Now listening">الاستماع إلى التلاوة</p>
         <h3 id="audioSummary"></h3>
-        <p id="audioVerse" role="status"></p><p id="liveAyah" class="quran" dir="rtl"></p><button id="ambientOpen" data-en="Full screen recitation">عرض الآية بملء الشاشة</button>
+        <p id="audioVerse" role="status"></p><p id="liveAyah" class="quran" dir="rtl"></p><audio id="quranNativeAudio" controls preload="none" aria-label="مشغل التلاوة" class="verified-audio"></audio><button id="ambientOpen" data-en="Full screen recitation">عرض الآية بملء الشاشة</button>
         <label for="seek" data-en="Playback position">موضع التشغيل</label>
         <input id="seek" type="range" value="0" min="0" max="1" disabled>
         <div class="seek-times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
@@ -114,11 +152,11 @@
         <button id="download" data-en="Download surah">تنزيل السورة</button>
         <button id="remove" data-en="Delete download" hidden>حذف التنزيل</button>
       </div>
-      <p id="downloadStatus" role="status"></p>
+      <p id="downloadStatus" role="status"></p><p class="audio-help"><a href="diagnostics.html" target="_blank" rel="noopener" data-en="Check recitation connection">فحص اتصال التلاوات العراقية</a></p>
     </div>
     <div class="panel archive-panel">
       <h3 data-en="Reciter gallery">مكتبة القراء المصورة</h3>
-      <p data-en="Full recordings from external archives; verse timing is not available.">اختر القارئ من البطاقات. تسجيلات عمار العبيدي ونامق مصطفى للسور الكاملة دون مزامنة الآيات.</p>
+      <p data-en="Full recordings from external archives; verse timing is not available.">اضغط على اسم القارئ لعرض السور المتاحة، ثم اختر السورة لتشغيلها. قد تحتاج التسجيلات الكاملة إلى اتصال بالإنترنت.</p>
       <div id="reciterGallery" class="reciter-gallery"></div><p id="catalogCredit" role="status"></p>
       <label><span data-en="Play a recording from your device (no ayah synchronization)">تشغيل تسجيل من جهازك (دون مزامنة الآيات)</span><input id="archiveFile" type="file" accept="audio/*,.mp3,.opus,.m4a"></label>
       <audio id="archiveAudio" controls preload="none" hidden></audio>
@@ -195,12 +233,34 @@
       <button id="restoreConfirm" hidden data-en="Apply backup">اعتماد النسخة</button>
       <p id="backupStatus" role="status"></p>
     </div>
+
+    <div class="panel hijri-settings">
+      <h3 data-en="Hijri date adjustment">ضبط التاريخ الهجري</h3>
+      <p data-en="The calendar uses Umm al-Qura. You may adjust it to match your country's moon-sighting announcement.">يعتمد التطبيق تقويم أم القرى للحساب. يمكنك ضبط اليوم الهجري ليتوافق مع إعلان رؤية الهلال في بلدك.</p>
+      <label><span data-en="Local adjustment">التعديل المحلي</span>
+        <select id="hijriAdjustment" aria-label="ضبط التاريخ الهجري" data-label-en="Hijri date adjustment">
+          <option value="-2" data-en="Two days earlier">تأخير يومين</option>
+          <option value="-1" data-en="One day earlier">تأخير يوم</option>
+          <option value="0" data-en="No adjustment" selected>دون تعديل</option>
+          <option value="1" data-en="One day later">تقديم يوم</option>
+          <option value="2" data-en="Two days later">تقديم يومين</option>
+        </select>
+      </label>
+      <p class="setting-note" data-en="This adjusts the displayed Hijri date only; it does not change Quran content or any prayer timings.">هذا الخيار يغيّر التاريخ الهجري المعروض فقط، ولا يغيّر محتوى القرآن أو مواقيت الصلاة.</p>
+    </div>
     <details class="credits panel">
       <summary data-en="Content sources and licenses">مصادر المحتوى والتراخيص</summary>
       <p data-en="Quran text: Tanzil Project (tanzil.net), CC BY 3.0. Arabic text font: Amiri, SIL OFL.">نص القرآن من مشروع Tanzil ‏(tanzil.net) بترخيص CC BY 3.0. خط Amiri بترخيص SIL OFL.</p>
-      <p data-en="Recitations: Islamic Network, EveryAyah (Abdul Basit), and Quranic Recitation Data by zaibihassan, hosted by Mualim (Iraqi reciters). Online tafsir: spa5k/tafsir_api.">التلاوات من Islamic Network وEveryAyah (عبد الباسط) ومجموعة Quranic Recitation Data من zaibihassan عبر Mualim (القراء العراقيون). التفسير عبر الإنترنت من spa5k/tafsir_api.</p>
+      <p data-en="Recitations: MP3Quran, Way2Quran, Islamic Network and EveryAyah. Full-surah audio and verse audio are distinct. Online tafsir: spa5k/tafsir_api.">التلاوات من MP3Quran وWay2Quran وIslamic Network وEveryAyah. تسجيلات السور الكاملة تختلف عن التلاوات آيةً آية. التفسير من spa5k/tafsir_api.</p>
     </details>
   </section>
+
+  <footer class="site-footer" aria-label="حقوق الموقع" data-label-en="Website credits">
+    <p class="site-footer-brand" data-en="Quran Reader · Read · Listen · Reflect">ترتيل المصحف · اقرأ · استمع · تدبّر</p>
+    <p class="site-copyright" id="siteCopyright" dir="auto">© 2026 حيدر النقاش — جميع الحقوق محفوظة</p>
+    <p class="site-footer-license" data-en="Copyright applies to the website design and original code. Quran text, recitations, fonts and third-party content retain their respective licenses and rights.">تخص عبارة الحقوق تصميم الموقع وبرمجته الأصلية. يبقى النص القرآني والتلاوات والخطوط والمحتوى الخارجي خاضعاً لحقوق أصحابه وتراخيصهم.</p>
+    <span class="site-footer-version">Quran Reader V4.1</span>
+  </footer>
 </main>
 <aside class="dock">
   <div id="mini" class="mini-player" hidden>
@@ -223,11 +283,16 @@
 <script src="quran.js"></script>
 <script src="surah-names.js"></script>
 <script src="icons.js"></script>
+<dialog id="surahDialog" class="surah-dialog" aria-labelledby="surahDialogTitle">
+  <div class="surah-dialog-head"><div><h2 id="surahDialogTitle">السور المتاحة</h2><p id="surahDialogStatus" role="status"></p></div><button id="surahDialogClose" type="button" aria-label="إغلاق">✕</button></div>
+  <label class="surah-dialog-search"><span data-en="Search surahs">ابحث عن سورة</span><input id="surahDialogSearch" type="search" placeholder="اسم السورة أو رقمها" autocomplete="off"></label>
+  <div id="surahDialogGrid" class="surah-choice-grid"></div>
+</dialog>
 <script src="catalog.js"></script><script src="web-player.js"></script>
 <script src="reader.js"></script>
 <script src="features.js"></script>
 
-<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js"></script><script src="archive.js"></script><script src="gallery.js"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js"></script></body>
+<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js"></script><script src="archive.js"></script><script src="gallery.js"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js"></script><script src="site-meta.js"></script></body>
 </html>
 
 

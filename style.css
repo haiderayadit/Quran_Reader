@@ -288,3 +288,58 @@ input[type=checkbox] {width:auto;min-height:auto;margin:0 5px;accent-color:var(-
 }
 @media(max-width:999px){#exegesis{grid-row:1;} .reading-layout:has(#exegesis:not([open])) {gap:0;}}
 .reciter-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:16px 0}.reciter-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;text-align:center;min-height:150px}.reciter-card img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #bda36a}.reciter-card small{opacity:.8;font-size:.75rem}.reciter-card[aria-pressed=true]{outline:2px solid #bda36a}#catalogCredit a{color:inherit;text-decoration:underline}
+
+/* Version 3.2: accessible reciter → available surahs browser */
+.surah-dialog{position:fixed;inset:4vh max(4vw,12px);width:min(700px,92vw);max-width:700px;max-height:92vh;overflow:auto;border:1px solid #bda36a;border-radius:22px;background:#102d27;color:#f5ecd8;box-shadow:0 20px 100px #0009;padding:22px;z-index:10000}
+.surah-dialog::backdrop{background:#050e0bc9;backdrop-filter:blur(5px)}
+.surah-dialog-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}.surah-dialog-head h2{margin:0 0 8px}.surah-dialog-head p{margin:0 0 10px;color:#e0cf9e}.surah-dialog-head button{min-width:44px;min-height:44px}
+.surah-dialog-search{display:flex;flex-direction:column;gap:7px;margin:10px 0 20px}.surah-dialog-search input{background:#fff;color:#132f27;border-radius:10px;padding:12px;font-size:16px;width:100%}
+.surah-choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.surah-choice{display:flex;flex-direction:column;gap:6px;align-items:start;text-align:start;background:#205144;color:#fff7e9;border:1px solid #557766;border-radius:12px;padding:12px;min-height:70px;cursor:pointer}.surah-choice small{color:#e5d29f}.surah-choice:hover,.surah-choice:focus-visible{border-color:#f1cf84;background:#2b6655}.reciter-card:focus-visible{outline:3px solid #f1cf84}
+@media(max-width:480px){.surah-dialog{inset:2vh 3vw;width:94vw;max-height:96vh;padding:14px}.surah-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}}
+
+/* v3.3: clearly separated country shelves, compact partial-recitation catalogs */
+.reciter-gallery{display:block;margin:16px 0}
+.reciter-country{margin:0 0 24px}
+.reciter-country-heading{font-size:1.1rem;margin:0 0 12px;padding-inline-start:12px;border-inline-start:3px solid #bda36a}
+.reciter-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}
+.surah-dialog-search[hidden]{display:none!important}
+@media(max-width:480px){.reciter-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.surah-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 4.0 Iraqi reciter audio controls and diagnostics */
+.verified-audio{display:block;width:100%;margin:12px 0;min-height:48px;accent-color:#b89f69;border-radius:9px;}
+.audio-help{margin:.4rem 0;font-size:.85rem;opacity:.85;}
+.audio-help a{color:var(--accent,#b9a576);text-decoration:underline;text-underline-offset:3px;}
+
+
+/* V4.1: full dual-calendar display, public visits counter, and attribution. */
+.site-summary {
+  margin-block: 0 18px;
+  padding: clamp(15px, 2.8vw, 23px);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(123deg, var(--surface), var(--soft));
+  box-shadow: var(--shadow);
+}
+.summary-heading { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: var(--gold-ink); font-weight: 750; }
+.summary-spark { font-size: 1.4rem; line-height: 1; }
+.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.summary-item { display: flex; align-items: flex-start; gap: 11px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 13px; min-width: 0; }
+.summary-symbol { width: 40px; min-width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; font-size: 1.35rem; color: var(--gold-ink); background: var(--soft); }
+.summary-content { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+.summary-label { font-size: .76rem; color: var(--muted); font-weight: 650; }
+.summary-value { font-size: clamp(.9rem, 1.3vw, 1.12rem); font-weight: 750; line-height: 1.65; unicode-bidi: plaintext; overflow-wrap: anywhere; }
+.summary-item small { display: block; font-size: .7rem; line-height: 1.55; }
+.summary-visitor-wrap { display: flex; align-items: center; min-height: 32px; }
+.summary-visitor-badge { display: block; max-width: 100%; width: auto; height: 25px; border-radius: 5px; }
+.summary-visitor-status { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+.hijri-settings p { color: var(--muted); font-size: .9rem; }
+.hijri-settings label { max-width: 350px; margin-block: 12px; }
+.hijri-settings .setting-note { font-size: .8rem; }
+.site-footer { text-align: center; margin: 38px auto 4px; padding: 26px 18px 14px; border-top: 1px solid var(--line); display: grid; justify-items: center; gap: 7px; max-width: 810px; }
+.site-footer-brand { color: var(--gold-ink); font-family: Amiri, serif; font-size: 1.17rem; font-weight: 700; }
+.site-copyright { color: var(--ink); font-size: .96rem; font-weight: 750; }
+.site-footer-license { color: var(--muted); font-size: .76rem; max-width: 590px; }
+.site-footer-version { color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.focus-mode .site-summary, .focus-mode .site-footer { display: none; }
+@media (max-width: 820px) { .summary-grid { grid-template-columns: 1fr 1fr; } .summary-visits { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .site-summary { padding: 12px; } .summary-grid { grid-template-columns: 1fr; gap: 8px; } .summary-visits { grid-column: auto; } .summary-item { padding: 11px; } .summary-value { font-size: 1rem; } }

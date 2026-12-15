@@ -1,20 +1,111 @@
-# ترتيل المصحف — Quran Reader Web 3.0
+# ترتيل المصحف — Quran Reader Web 4.1
 
-Static HTML/CSS/JavaScript website. No backend or build step.
+هذا التحديث مبني على **4.0**، وهو مناسب للرفع على GitHub Pages.
 
-## GitHub Pages
-1. Create a repository and upload the contents of this folder (index.html at repository root).
-2. Settings > Pages > Build and deployment > Deploy from a branch > main / (root) > Save.
-3. Open the published HTTPS address. Enable HTTPS if offered.
+## الميزات الجديدة (4.1)
 
-## Sources and limitations
-- Quran text and font are unchanged from V2.5; see tanzil.txt and amiri-OFL.txt.
-- Verse audio: EveryAyah (https://everyayah.com/data/), Islamic Network, and Mualim. New EveryAyah folder names checked against the public directory; live audio and complete coverage not tested. Audio rights remain with their owners; verify permission for public streaming/linking and attribution before release. No recordings redistributed here.
-- Tafsir: spa5k/tafsir_api via jsDelivr; network access required.
-- Namiq Mustafa and Ammar Al-Obaidi: external archive links and optional local recording player, not synchronized per-ayah sources. No fabricated timing.
-- Reading works with bundled data; online audio and tafsir require connectivity. Offline audio download and native Android Auto are not supported.
-- Browser data is origin-specific; export/import supported data before migrating to GitHub Pages.
-- JavaScript syntax checked; browser and live streaming tests are still needed before publishing.
+1. **التاريخ الهجري الكامل:** اليوم، اسم الشهر، اليوم من الشهر، والسنة الهجرية وفق `Intl` وتقويم أم القرى؛ مع توضيح اختلاف رؤية الهلال المحتمل.
+2. **التاريخ الميلادي الكامل:** يوم الأسبوع واليوم والشهر والسنة، وفق وقت المتصفح المحلي للزائر. يتم تحديث التاريخين كل دقيقة وعند العودة للصفحة.
+3. **ضبط التاريخ الهجري:** انتقل إلى **المزيد > ضبط التاريخ الهجري** لاختيار تقديم/تأخير حتى يومين. يحفظ الخيار محلياً على هذا الجهاز.
+4. **عدد زيارات الموقع الحقيقية:** شارة `Hits` خارجية تعكس طلبات فتح الموقع منذ تفعيل العداد. لا تعرض عدد الأشخاص الفريدين، ولا تشمل الزيارات التاريخية قبل إضافة العداد.
+5. **الحقوق:** توقيع واضح في أسفل الموقع `© [السنة] حيدر النقاش — جميع الحقوق محفوظة`، محدث تلقائياً في السنة الجديدة؛ مع إسناد مستقل لمحتوى القرآن والتلاوات والخطوط.
+6. **دعم العربية والإنجليزية** للتاريخ والتوقيع؛ ثيمات المظهر مدعومة في التصميم.
 
-### 3.1
-Full-surah options for Ammar Al-Obaidi and Namiq Mustafa use the Way2Quran public API (runtime lookup, no rehosting). Namiq availability on that API is unverified; the listed surahs are from eTilawa. If lookup fails, the app reports an error rather than playing another reciter. No ayah synchronization for full recordings. Gallery retrieves matching reciter photos at runtime, with a neutral icon when unavailable. Live API and photos were not tested in this environment. Source credit is shown in the gallery. Review source terms before public deployment.
+## هل يحتاج العداد إلى إعداد خاص؟
+
+**لا.** في موقع `https://haiderayadit.github.io/Quran_Reader/` يبدأ تلقائياً بعد نشر 4.1، باستخدام خدمة `https://hits.sh` المفتوحة. يستدعي المتصفح الشارة **مرة واحدة لكل تحميل للصفحة الرئيسية**. يجب ألا يحظر المتصفح أو إضافة حجب المحتوى خدمة Hits. على المعاينة المحلية تظهر رسالة بأن العداد متاح على الموقع المنشور فقط. عند توقف الخدمة، لا يتم اختراع رقم للزوار.
+
+- العداد يقيس **طلبات الزيارة/فتح الصفحة**، وقد تتكرر زيارات الشخص الواحد؛ لذلك التسمية «زيارات الموقع» أدق من «زوار فريدون».
+- لا يحتاج إلى مفتاح API ولا يرسل أي معرّف زائر من كود التطبيق.
+- حسب سياسة الخدمة، لا تجمع Hits عناوين IP أو ملفات تعريف الارتباط لهذا العداد: https://hits.sh/privacy/
+- قراءة الإحصاءات: https://hits.sh/haiderayadit.github.io/Quran_Reader/
+- العداد يبدأ عند تشغيله ولا يمكن استنتاج العدد التاريخي قبل التركيب بدقة.
+- في حال تغيير النطاق، حدّث `expectedHost` و`expectedPathPrefix` في `site-meta.js`، وأضف عنوان العداد الموافق.
+
+## طريقة التحديث
+
+1. خذ نسخة احتياطية من المستودع الحالي ومن إعداداتك إن كنت عدلت ملفات V4.0 بعد إصدارنا.
+2. فك ضغط ZIP وارفع **محتوياته** إلى جذر الفرع الذي ينشر الموقع على GitHub Pages؛ لا ترفع ZIP نفسه ولا تضع الملفات داخل مجلد إضافي.
+3. تحقق من وجود `index.html` و`style.css` و`site-meta.js` في الجذر.
+4. جرّب الموقع في نافذة خاصة أو حدثه بالقوة بعد اكتمال النشر لتجاوز التخزين المؤقت.
+5. تحقق من التاريخين في أعلى الموقع، ومن التوقيع في الأسفل، ومن ظهور شارة الزيارات **على النطاق المنشور فقط**.
+6. جرب قارئاً عراقياً وقراءة المصحف وتغيير اللغة والثيم وتحقق من أن التحديث لم يؤثر فيها.
+7. راجع `TEST_REPORT_4_1.md` و`DEPLOY_4_1.md` للحصول على التعليمات وحدود الاختبار.
+
+لا تعني عبارة «جميع الحقوق محفوظة» انتقال حقوق النص القرآني أو التلاوات أو الخطوط إلى مالك الموقع؛ انظر `COPYRIGHT_NOTICE.md`.
+
+---
+
+## ملاحظات ومزايا الإصدار السابق 4.0
+
+GitHub Pages-ready static Quran Reader with a rewritten Iraqi reciter audio engine.
+
+## Arabic — طريقة التحديث
+
+1. خذ نسخة احتياطية من مستودع `Quran_Reader` على GitHub.
+2. افتح ZIP وارفع الملفات **داخل مجلد الجذر مباشرة** إلى الفرع الذي ينشر GitHub Pages. لا ترفع ملف ZIP نفسه، ولا تضع المحتويات داخل مجلد فرعي إضافي.
+3. إذا أضفت تعديلات إلى المستودع بعد الإصدار 3.4، ادمج التغييرات بدلاً من استبدال الملفات عشوائياً.
+4. بعد النشر، افتح الموقع في نافذة خاصة أو استخدم Ctrl+F5 لتجاوز التخزين المؤقت.
+5. افتح `https://haiderayadit.github.io/Quran_Reader/diagnostics.html` واضغط **بدء الفحص**. سيفحص أول سورة لدى كل قارئ عراقي.
+6. افتح المكتبة ثم اختر كل قارئ وجرب سورة الفاتحة وسورة طويلة متاحة له. احرص على عدم كتم الصوت من المتصفح.
+7. إذا فشل قارئ، انسخ نتائج التشخيص وأرسلها مع نسخة من رسائل Console الخاصة بالمتصفح.
+
+> هام: لم ننشر ملفات هذا الأرشيف إلى GitHub نيابة عنك. تأكد من نجاح الاختبار في موقعك قبل تحديث الفرع العام الذي يستخدمه الزوار.
+
+## 4.0 — إعادة بناء نظام القراء العراقيين
+
+- أصلحنا CSP في `index.html`: سمحنا لنطاقات Way2Quran وMP3Quran بالاتصال وتشغيل الصوت، مع إبقاء سياسة أمنية محددة.
+- أعدنا بناء `catalog.js` وتوثيق خوادم كل قارئ.
+- أعدنا بناء `web-player.js` مع دعم HTML5 audio والمصادر البديلة للقارئ **نفسه فقط**.
+- قوائم السور تعرض بيانات محفوظة محلياً ولا تحتاج إلى استدعاء API عند فتحها.
+- نامق مصطفى: 46 سورة متاحة ضمن فهرس التسجيلات. عمار العبيدي: 50 سورة مرتلة.
+- القارئ ذو الفهرس الجزئي لا يظهر له البحث؛ كل تسجيلاته ظاهرة مباشرة.
+- نعمة الحسان ضمن القراء العراقيين، مستقل عن محمد حسان في القائمة المصرية.
+- أصبح تحديد قارئ ذي سور محدودة يعطّل السور غير المسجلة في قائمة السور اليدوية.
+- `diagnostics.html` لفحص خوادم الصوت من شبكة المستخدم بعد النشر، وعرض رسالة الخطأ الحقيقية.
+- تمت المحافظة على النص القرآني `quran.js` و `tanzil.txt` دون تغيير.
+
+## تجارب التشغيل
+
+| القارئ | الفهرس | المزوّد الأول | البديل |
+|---|---|---|---|
+| رعد محمد الكردي | 114 | MP3Quran مباشر | MP3Quran API، ثم Way2Quran |
+| بيشوا قادر الكردي | 114 | MP3Quran API | Way2Quran |
+| فرمان شواني | 114 | Way2Quran | MP3Quran API إن وجد |
+| أكرم العلاقمي | 114 | MP3Quran CDN | MP3Quran API، ثم Way2Quran |
+| عمار العبيدي | 50 مرتلة | Way2Quran | لا يُستبدل بقارئ آخر |
+| نامق مصطفى | 46 | Way2Quran | لا يُستبدل بقارئ آخر |
+| نعمة الحسان | 114 | MP3Quran مباشر | MP3Quran API، ثم Way2Quran إن وجد |
+
+عدد السور هو عدد التسجيلات المفهرسة لدى المصادر، لا يعني ضمان قدرة خادم الإنترنت على بث كل ملف في كل لحظة. عند عدم وجود تسجيل يرجى عدم تشغيل قارئ مختلف.
+
+## اختبار ذاتي
+
+```bash
+node tests/rebuild-unit-test.js
+python3 tests/browser-test.py
+```
+
+اختبار المتصفح يعرض الصفحة محلياً باستخدام `page.set_content` واستجابة مزوّد صوت مُحاكاة؛ **ليس اختباراً مباشراً لخوادم المزودين ولا لاختبار GitHub Pages الحقيقي**. تحتاج Playwright وChromium مثبتين لتشغيله.
+
+## مصادر الصوت والرخص
+
+- MP3Quran: https://www.mp3quran.net/ — الفهرس الرسمي: https://www.mp3quran.net/ar/api
+- Way2Quran API: https://way2quran.com/en/developers — شروط البث: https://way2quran.com/ar/api-terms
+- مصادر صوت الآية الواحدة للقراء الآخرين: Islamic Network وEveryAyah (كما في النسخ السابقة).
+
+Way2Quran يسمح بالبث والربط مع الإسناد، لكنه يمنع إعادة استضافة أو نسخ ملفات التلاوة. لذلك لا يحتوي ZIP على ملفات تلاوات MP3. الصوت يحتاج إلى اتصال إنترنت عند التشغيل.
+
+## هيكل المشروع
+
+- `index.html` الصفحة الرئيسية.
+- `catalog.js` فهرس وتحديد مصدر التسجيل.
+- `web-player.js` مشغل الصوت والمصادر البديلة.
+- `gallery.js` واجهة القراء والسور.
+- `diagnostics.html` اختبار التشغيل بعد النشر.
+- `reader.js`, `features.js`, `style.css`, `quran.js`, `tanzil.txt` وملفات الواجهة كما في الإصدارات السابقة (عدا التعديلات المطلوبة في شيفرات الواجهة).
+- `TEST_REPORT_4_0.md` حدود الاختبار.
+
+## Security / Privacy
+
+Static site. No API keys. No mandatory user account. The player does not relay audio via an untrusted server. External providers receive network requests for chosen recitations. Do not add an inline player proxy or bypass provider terms without permission.

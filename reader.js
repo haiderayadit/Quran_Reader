@@ -35,7 +35,9 @@ const reciters = [
   ["ye.abbad", "فارس عباد", "Fares Abbad"],
   ["sy.sowaid", "أيمن سويد", "Ayman Sowaid"],
   ["iq.ammar", "عمار العبيدي", "Ammar Al-Obaidi"],
-  ["iq.namiq", "نامق مصطفى", "Namiq Mustafa"]
+  ["iq.namiq", "نامق مصطفى", "Namiq Mustafa"],
+  ["eg.mohammadhassan", "محمد حسان", "Muhammad Hassan"],
+  ["iq.nema", "نعمة الحسان", "Neamah Al-Hassan"]
 ];
 const trUi = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
 const formatNumber = n => Number(n).toLocaleString(trUi('ar-IQ', 'en'), {useGrouping: false});
@@ -79,7 +81,7 @@ function setOptions(id, labels, selected) {
   control.value = selected;
 }
 
-const reciterGroups = {"iq": ["ar.raadkurdi", "ar.peshawakurdi", "ar.farmanshawani", "iq.akram", "iq.ammar", "iq.namiq"], "eg": ["ar.husary", "ar.minshawi", "ar.abdulbasitmurattal", "ar.abdulbasitmujawwad", "eg.neana", "eg.banna", "eg.tablawi", "eg.jibreel", "eg.minshawi", "eg.husary"], "sa": ["ar.hudhaify", "sa.sudais", "sa.maher", "sa.shuraim", "sa.dosari", "sa.qatami", "sa.shatri", "sa.ajmi", "sa.juhany", "sa.budair", "sa.ayyoub", "sa.jaber", "sa.qasim", "sa.rifai", "sa.ghamdi"], "other": ["ar.alafasy", "ye.abbad", "sy.sowaid"]};
+const reciterGroups = {"iq": ["ar.raadkurdi", "ar.peshawakurdi", "ar.farmanshawani", "iq.akram", "iq.ammar", "iq.namiq", "iq.nema"], "eg": ["ar.husary", "ar.minshawi", "ar.abdulbasitmurattal", "ar.abdulbasitmujawwad", "eg.mohammadhassan", "eg.neana", "eg.banna", "eg.tablawi", "eg.jibreel", "eg.minshawi", "eg.husary"], "sa": ["ar.hudhaify", "sa.sudais", "sa.maher", "sa.shuraim", "sa.dosari", "sa.qatami", "sa.shatri", "sa.ajmi", "sa.juhany", "sa.budair", "sa.ayyoub", "sa.jaber", "sa.qasim", "sa.rifai", "sa.ghamdi"], "other": ["ar.alafasy", "ye.abbad", "sy.sowaid"]};
 function groupedReciters(id, selected) {
   const control = $(id); control.replaceChildren();
   for (const [key, ar, en] of [['iq','العراق','Iraq'],['eg','مصر','Egypt'],['sa','السعودية','Saudi Arabia'],['other','دول أخرى','Other countries']]) {
@@ -89,6 +91,15 @@ function groupedReciters(id, selected) {
   }
   control.value=selected;
 }
+function updateAudioSurahOptions(){
+ const info=fullReaders[reciters[audioReader][0]];
+ const allowed=info?new Set(info.surahs):null;
+ for(const [i,opt] of [...$('audioSurah').options].entries())opt.disabled=!!allowed&&!allowed.has(i+1);
+ if(allowed&&!allowed.has(audioChapter+1)){
+   audioChapter=info.surahs[0]-1;
+   $('audioSurah').value=audioChapter;
+ }
+}
 function localizeReader() {
   const surahLabels = names.map((_, i) => formatNumber(i + 1) + ' · ' + surahName(i));
   const reciterLabels = reciters.map((_, i) => reciterName(i));
@@ -96,6 +107,7 @@ function localizeReader() {
   groupedReciters('reciter', reader);
   setOptions('audioSurah', surahLabels, audioChapter);
   groupedReciters('audioReciter', audioReader);
+  updateAudioSurahOptions();
   const retainedMem = Number($('memSurah').value);
   setOptions('memSurah', surahLabels, retainedMem);
   highlight(false);
@@ -274,12 +286,15 @@ function renderAudio() {
   const statuses = {
     missing: trUi('هذه السورة غير متاحة بصوت هذا القارئ. اختر سورة أخرى.','This surah is unavailable for this reciter.'),
     loading: trUi('جارٍ تحميل التلاوة…', 'Loading recitation…'),
+    tap: trUi('جاهز للتشغيل، اضغط زر التشغيل مرة أخرى للسماح بالصوت.', 'Ready. Tap Play again to allow audio.'),
+    paused: trUi('متوقف مؤقتاً', 'Paused'),
+    playing: trUi('التلاوة قيد التشغيل', 'Playing recitation'),
     downloaded: trUi('تلاوة من التنزيلات', 'Playing from downloads'),
     error: trUi('تعذّر تشغيل التلاوة. تحقق من الاتصال أو جرّب قارئاً آخر.', 'Could not play. Check your connection or try another reciter.'),
     finished: trUi('اكتملت التلاوة', 'Recitation complete')
   };
   if ($('playStatus').textContent !== (statuses[state.status] || '')) {
-    $('playStatus').textContent = statuses[state.status] || '';
+    $('playStatus').textContent = (statuses[state.status] || '')+(state.status==='error'&&state.full ? trUi(' · يمكنك تجربة فحص الاتصال من قسم التلاوات.', ' · You can use the recitation diagnostics link.') : '');
   }
   markSounding();
 }
@@ -339,7 +354,7 @@ $('exegesis').ontoggle = () => {
   else { serial++; tafsirRequest?.abort(); }
 };
 $('audioSurah').onchange = () => { audioChapter = Number($('audioSurah').value); renderAudio(); refreshDownload(); };
-$('audioReciter').onchange = () => { audioReader = Number($('audioReciter').value); renderAudio(); refreshDownload(); }; 
+$('audioReciter').onchange = () => { audioReader = Number($('audioReciter').value); updateAudioSurahOptions(); renderAudio(); refreshDownload(); }; 
 
 function range() {
   return [reciters[audioReader][0], offsets[audioChapter] + 1, SalahQuran[audioChapter].length];

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://*.mp3quran.net https://mp3quran.net https://way2quran.com; media-src 'self' https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com; base-uri 'none'; object-src 'none'">
+<title>تشخيص التلاوات العراقية · Quran Reader</title>
+<link rel="stylesheet" href="diagnostics.css">
+</head>
+<body>
+<main>
+<a href="index.html">↩ الرجوع إلى المصحف</a>
+<h1>فحص تشغيل القرّاء العراقيين</h1>
+<p>هذه الصفحة تفحص الوصول إلى ملف صوتي قصير من كل قارئ، دون تشغيله تلقائياً. لا ترفع ملفات ولا ترسل معلومات شخصية.</p>
+<p>قد يختلف نجاح الفحص حسب الشبكة والمتصفح وتوفر خادم الصوت. هذا الفحص لا يضمن تشغيل كل سورة، لكنه يساعد في تحديد رابط المصدر الذي يفشل.</p>
+<div class="actions"><button id="run">بدء الفحص</button><button id="copy" type="button">نسخ النتائج</button></div>
+<p id="status" role="status"></p>
+<section id="results" aria-label="نتائج الفحص"></section>
+<p><small>تستخدم تسجيلات MP3Quran وWay2Quran مع إسناد المصادر. بعض التلاوات (مثل نامق مصطفى وعمار العبيدي) متاحة بشكل جزئي فقط.</small></p>
+</main>
+<script src="catalog.js"></script><script src="diagnostics.js"></script>
+</body></html>
