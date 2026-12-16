@@ -385,5 +385,5 @@ document.addEventListener('visibilitychange', () => {
   syncPlayer();
   if (!document.hidden) refreshDownload();
 });
-if (native) setInterval(syncPlayer, 350);
+if (native) setInterval(() => { if (!document.hidden) syncPlayer(); }, 850);
 

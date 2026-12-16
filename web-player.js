@@ -11,6 +11,21 @@ const Player=(()=>{
  let s={local:false,localName:'',configured:false,active:false,chapter:0,position:0,reader:'ar.alafasy',repeat:false,single:false,full:false,speed:1,sleepUntil:0,status:'',credit:'',creditUrl:'',provider:'',errorDetail:''};
  let generation=0, timer,mediaTimer, resolving=false, retrying=false, playRequested=false;
  let usedProviders=[],usedUrls=[];
+ // Prefetch the next verse while the current one plays. One visible player remains.
+ let nextBuffer=null, nextKey='', nextPending=null;
+ const nextVerse=(c,v)=>v+1<SalahQuran[c].length?[c,v+1]:c<113?[c+1,0]:null;
+ function clearNext(){if(nextBuffer){nextBuffer.removeAttribute('src');nextBuffer.load();}nextBuffer=null;nextKey='';nextPending=null;}
+ function warmNext(g){
+  if(g!==generation||s.full||s.local||s.single||s.repeat||!s.configured)return;
+  const nv=nextVerse(s.chapter,s.position);if(!nv)return;
+  const url=verseUrl(s.reader,nv[0],nv[1]);
+  if(nextKey===url)return;
+  clearNext();nextKey=url;
+  // The browser may reuse a warmed media response; do not download entire surah eagerly.
+  const pre=new Audio();pre.preload='auto';pre.src=url;nextBuffer=pre;
+  try{pre.load();}catch{}
+ }
+
  const sourceName=p=>p==='mp3-static'||p==='mp3-api'?'MP3Quran':p==='way'?'Way2Quran':p;
  const stopMediaTimeout=()=>{if(mediaTimer){clearTimeout(mediaTimer);mediaTimer=undefined;}};
  const annotate=()=>{if('mediaSession' in navigator&&typeof MediaMetadata!=='undefined'){
@@ -24,7 +39,7 @@ const Player=(()=>{
   usedProviders.push(audio.provider);usedUrls.push(audio.url);
   s.provider=audio.provider;s.credit=audio.credit?.text||sourceName(audio.provider);
   s.creditUrl=audio.credit?.url||'';s.errorDetail='';s.status='loading';
-  try{a.src=audio.url;a.playbackRate=s.speed;a.load();annotate();mediaTimeout(g);}catch(e){failure(g,e.message||'Load error');return false;}
+  try{a.preload='auto';a.src=audio.url;a.playbackRate=s.speed;a.load();annotate();mediaTimeout(g);if(nextKey===audio.url)clearNext();}catch(e){failure(g,e.message||'Load error');return false;}
   return true;
  }
  async function begin(g){
@@ -60,6 +75,7 @@ const Player=(()=>{
   const g=++generation;stopMediaTimeout();resolving=false;retrying=false;
   usedProviders=[];usedUrls=[];playRequested=!!play;
   a.pause();a.removeAttribute('src');a.load();
+  if(s.full||s.local||s.single)clearNext();
   s.status='loading';s.active=false;s.credit='';s.creditUrl='';s.provider='';s.errorDetail='';
   void begin(g);
  }
@@ -86,6 +102,13 @@ const Player=(()=>{
   try{await a.play();}catch(e){if(e?.name==='NotAllowedError'){s.active=false;s.status='tap';}else failure(generation,e?.message||'Playback rejected');}
  }
  a.addEventListener('playing',()=>{stopMediaTimeout();s.active=true;s.status='playing';s.errorDetail='';});
+ a.addEventListener('timeupdate',()=>{
+  if(s.full||s.local||s.single||s.repeat||nextBuffer||!a.duration||!Number.isFinite(a.duration))return;
+  const connection=navigator.connection;
+  if(connection?.saveData||/2g/.test(connection?.effectiveType||''))return;
+  let ahead=0;try{for(let i=0;i<a.buffered.length;i++)if(a.buffered.start(i)<=a.currentTime&&a.buffered.end(i)>=a.currentTime)ahead=a.buffered.end(i)-a.currentTime;}catch{}
+  if(a.duration-a.currentTime<22&&ahead>=8)warmNext(generation);
+ });
  a.addEventListener('canplay',()=>{stopMediaTimeout();if(s.status==='loading'&&!a.paused)s.status='playing';});
  a.addEventListener('pause',()=>{s.active=false;});
  a.addEventListener('waiting',()=>{if(s.status!=='tap'&&s.configured){s.status='loading';mediaTimeout(generation);}});
@@ -101,7 +124,7 @@ const Player=(()=>{
  });
  const api={
   select(c,r,_offset,_count,v,_name,play,single=false){
-   const full=!!fullReaders[r];
+   clearNext();const full=!!fullReaders[r];
    Object.assign(s,{configured:true,local:false,localName:'',chapter:c,reader:r,position:full?0:v,single:full?true:single,full});
    load(play);
   },
@@ -112,7 +135,7 @@ const Player=(()=>{
   sleep(v){if(timer)clearTimeout(timer);s.sleepUntil=v?Date.now()+v*60000:0;if(v)timer=setTimeout(()=>{api.pause();s.sleepUntil=0;},v*60000);},
   localFile(file){
     if(!(file instanceof File)||!file.size)return;
-    ++generation;stopMediaTimeout();playRequested=true;resolving=false;retrying=false;
+    ++generation;clearNext();stopMediaTimeout();playRequested=true;resolving=false;retrying=false;
     a.pause();a.removeAttribute('src');a.load();
     if(localObjectUrl)URL.revokeObjectURL(localObjectUrl);
     localObjectUrl=URL.createObjectURL(file);

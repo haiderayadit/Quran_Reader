@@ -1,11 +1,11 @@
-/* Quran Reader V4.3 - true concurrent browser connections, not historical visits. */
+/* Quran Reader V5.3 - true concurrent browser connections, not historical visits. */
 'use strict';
 (()=>{
  const value=document.getElementById('onlineVisitors'),status=document.getElementById('onlineVisitorsStatus');if(!value||!status)return;
  const url=String(window.QURAN_PRESENCE_ENDPOINT||'').trim();let ws=null,retry=null,heartbeat=null,closed=false,attempt=0;
  const tr=(ar,en)=>document.documentElement.lang==='en'?en:ar;
  function message(ar,en){status.textContent=tr(ar,en);}
- if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(url)){message('الحضور المباشر غير مفعّل بعد','Live presence is not configured yet');return;}
+ if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(url)){message('يتطلب تفعيل خدمة Cloudflare','Cloudflare setup required');return;}
  function stop(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(ws){ws.close();ws=null;}}
  function connect(){if(closed||document.visibilityState==='hidden')return;stop();const endpoint=url.replace(/^https:/,'wss:')+'/presence';
   try{ws=new WebSocket(endpoint);}catch{schedule();return;}
