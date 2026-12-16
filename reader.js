@@ -345,14 +345,32 @@ $('surah').onchange = () => {
   remember();
   document.dispatchEvent(new Event('reader-selection'));
 };
-$('reciter').onchange = () => { reader = Number($('reciter').value); remember(); };
+$('reciter').onchange = () => {
+  reader = Number($('reciter').value);
+  remember();
+  audioReader = reader;
+  $('audioReciter').value = reader;
+  updateAudioSurahOptions();
+  renderAudio();
+  refreshDownload();
+  if (lastPlayback.configured && !lastPlayback.local) startAudio(chapter, reader, verse, $('singleAyah').checked);
+};
 $('edition').onchange = explain;
 $('exegesis').ontoggle = () => {
   if ($('exegesis').open) explain();
   else { serial++; tafsirRequest?.abort(); }
 };
 $('audioSurah').onchange = () => { audioChapter = Number($('audioSurah').value); renderAudio(); refreshDownload(); };
-$('audioReciter').onchange = () => { audioReader = Number($('audioReciter').value); updateAudioSurahOptions(); renderAudio(); refreshDownload(); }; 
+$('audioReciter').onchange = () => {
+  audioReader = Number($('audioReciter').value);
+  reader = audioReader;
+  $('reciter').value = reader;
+  remember();
+  updateAudioSurahOptions();
+  renderAudio();
+  refreshDownload();
+  if (lastPlayback.configured && !lastPlayback.local) startAudio(audioChapter, audioReader, 0);
+}; 
 
 function refreshDownload() {
   // The V5.1 download handler resolves an actual full-surah recording, not hundreds of verse snippets.

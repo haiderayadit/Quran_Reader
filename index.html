@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://media.way2quran.com https://way2quran.com https://*.way2quran.com https://mp3quran.net https://*.mp3quran.net https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com wss://*.workers.dev; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://media.way2quran.com https://way2quran.com https://*.way2quran.com https://mp3quran.net https://*.mp3quran.net https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com https://api.mp3quran.net https://www.mp3quran.net wss://*.workers.dev; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com https://api.mp3quran.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="description" content="ترتيل المصحف: قراءة القرآن الكريم والتفسير والاستماع إلى التلاوات">
   <meta name="author" content="حيدر النقاش">
   <meta name="copyright" content="حيدر النقاش — جميع الحقوق محفوظة">
-  <title>ترتيل المصحف · Quran Reader 5.1</title>
-  <link rel="stylesheet" href="style.css">
+  <title>ترتيل المصحف · Quran Reader 5.2.1</title>
+  <link rel="stylesheet" href="style.css?v=5.2.1">
 </head>
 <body>
 <main>
@@ -277,7 +277,7 @@
     <p class="site-footer-brand" data-en="Quran Reader · Read · Listen · Reflect">ترتيل المصحف · اقرأ · استمع · تدبّر</p>
     <p class="site-copyright" id="siteCopyright" dir="auto">© 2026 حيدر النقاش — جميع الحقوق محفوظة</p>
     <p class="site-footer-license" data-en="Copyright applies to the website design and original code. Quran text, recitations, fonts and third-party content retain their respective licenses and rights.">تخص عبارة الحقوق تصميم الموقع وبرمجته الأصلية. يبقى النص القرآني والتلاوات والخطوط والمحتوى الخارجي خاضعاً لحقوق أصحابه وتراخيصهم.</p>
-    <span class="site-footer-version">Quran Reader V5.1</span>
+    <span class="site-footer-version">Quran Reader V5.2.1</span>
   </footer>
 </main>
 <aside class="dock">
@@ -290,19 +290,19 @@
     <button data-go="settings"><span data-icon="settings"></span><b data-en="More">المزيد</b></button>
   </nav>
 </aside>
-<script src="quran.js"></script>
-<script src="surah-names.js"></script>
-<script src="icons.js"></script>
+<script src="quran.js?v=5.2.1"></script>
+<script src="surah-names.js?v=5.2.1"></script>
+<script src="icons.js?v=5.2.1"></script>
 <dialog id="surahDialog" class="surah-dialog" aria-labelledby="surahDialogTitle">
   <div class="surah-dialog-head"><div><h2 id="surahDialogTitle">السور المتاحة</h2><p id="surahDialogStatus" role="status"></p></div><button id="surahDialogClose" type="button" aria-label="إغلاق">✕</button></div>
   <label class="surah-dialog-search"><span data-en="Search surahs">ابحث عن سورة</span><input id="surahDialogSearch" type="search" placeholder="اسم السورة أو رقمها" autocomplete="off"></label>
   <div id="surahDialogGrid" class="surah-choice-grid"></div>
 </dialog>
-<script src="catalog.js"></script><script src="web-player.js"></script>
-<script src="reader.js"></script>
-<script src="features.js"></script>
+<script src="catalog.js?v=5.2.1"></script><script src="web-player.js?v=5.2.1"></script>
+<script src="reader.js?v=5.2.1"></script>
+<script src="features.js?v=5.2.1"></script>
 
-<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js"></script><script src="archive.js"></script><script src="gallery.js"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js"></script><script src="site-meta.js"></script><script src="volume-control.js"></script><script src="media-actions.js"></script><script src="presence-config.js"></script><script src="presence.js"></script><script src="seasons.js"></script></body>
+<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js?v=5.2.1"></script><script src="archive.js?v=5.2.1"></script><script src="gallery.js?v=5.2.1"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js?v=5.2.1"></script><script src="site-meta.js?v=5.2.1"></script><script src="volume-control.js?v=5.2.1"></script><script src="media-actions.js?v=5.2.1"></script><script src="presence-config.js?v=5.2.1"></script><script src="presence.js?v=5.2.1"></script><script src="seasons.js?v=5.2.1"></script></body>
 </html>
 
 
