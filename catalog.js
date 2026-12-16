@@ -40,8 +40,11 @@ const fullReaders={
  'iq.namiq':{
   names:['نامق مصطفى','Namiq Mustafa'],
   surahs:[1,2,3,4,5,8,9,11,12,16,17,18,19,20,22,25,27,28,33,34,36,37,38,40,47,48,49,53,55,56,67,72,74,76,77,78,79,80,81,83,84,85,86,89,91,93],
-  providers:['way'], waySlug:'namiq-mustafa',wayStyle:'murattal',
-  page:'https://way2quran.com/ar/reciters/namiq-mustafa'
+  // Indexed 46 surahs are NOT equivalent to 46 working streaming URLs.
+  // The previous Way2Quran ID returned 'Reader not found' in a real-site diagnostic.
+  // Enable only locally registered authorized files; do not invent MP3 addresses.
+  providers:['hosted-namiq'],
+  page:'https://etilawa.com/reciters/namiq-mustafa/'
  },
  'iq.nema':{
   names:['نعمة الحسان','نعمه الحسان','Neamah Al-Hassan'],
@@ -63,6 +66,28 @@ const padS=n=>String(n).padStart(3,'0');
 const fullReciterSurahs=id=>fullReaders[id]?[...fullReaders[id].surahs]:ALL_SURAHS.slice();
 const catalogCache=new Map();
 const requestTimeout=11000;
+// Public-site Namiq files are opt-in: add only authorized, correctly labeled MP3
+// recordings using tools/prepare_namiq.py. An index is not a playable stream.
+let namiqManifestCache;
+async function registeredNamiq(){
+ if(namiqManifestCache)return namiqManifestCache;
+ namiqManifestCache=(async()=>{
+  let body;
+  try{body=await catalogJson('namiq-audio.json');}
+  catch{return {tracks:[],name:'',sourceUrl:'',reason:'manifest-unavailable'};}
+  if(body?.reciter!=='iq.namiq'||!Array.isArray(body.tracks))return {tracks:[],name:'',sourceUrl:'',reason:'invalid-manifest'};
+  // Only exact listed surahs may be exposed; block misleading other-reader audio.
+  const indexed=fullReaders['iq.namiq'].surahs;
+  const tracks=enumerateSurahs(body.tracks).filter(n=>indexed.includes(n));
+  return {tracks,name:String(body.sourceName||'').slice(0,120),sourceUrl:String(body.sourceUrl||'').slice(0,600),reason:tracks.length?'ready':'no-recordings'};
+ })();
+ return namiqManifestCache;
+}
+function hostedNamiqUrl(n){
+ const file='audio/namiq/'+padS(n)+'.mp3';
+ // Relative URLs work on GitHub Pages project sites AND localhost.
+ return new URL(file,typeof location!=='undefined'?location.href:'https://haiderayadit.github.io/Quran_Reader/').href;
+}
 async function catalogJson(url){
  if(catalogCache.has(url))return catalogCache.get(url);
  const job=(async()=>{
@@ -129,6 +154,12 @@ async function wayCatalogReader(info){
 async function sourceAudio(id,chapter,provider){
  const info=fullReaders[id],n=chapter+1;if(!info)throw Error('Unknown reciter');
  if(!info.surahs.includes(n))throw Error('Surah not recorded by selected reciter');
+ if(provider==='hosted-namiq'){
+  if(id!=='iq.namiq')throw Error('Wrong reader for hosted Namiq archive');
+  const registered=await registeredNamiq();
+  if(!registered.tracks.includes(n))throw Error('لا يوجد تسجيل مرخّص ومُسجّل لهذه السورة. فهرس السور وحده لا يوفر ملفاً صوتياً.');
+  return {url:hostedNamiqUrl(n),provider,credit:{text:registered.name||'أرشيف نامق مصطفى',url:registered.sourceUrl||info.page}};
+ }
  if(provider==='mp3-static'){
   if(!info.mp3server)throw Error('No direct MP3Quran address');
   return {url:trustedAudioUrl(info.mp3server+padS(n)+'.mp3',provider),provider,credit:{text:'MP3Quran',url:info.page}};
@@ -149,6 +180,29 @@ async function sourceAudio(id,chapter,provider){
  }
  throw Error('Unsupported audio provider');
 }
+/** MP3Quran v4 is an additional official source. Names must match exactly; never swap reciters. */
+async function mp3V4Surah(reciterLabel,number,styleHint=''){
+ const clean=String(reciterLabel||'').replace(/\s*\([^)]*\)\s*/g,'').trim();
+ if(!clean||!Number.isInteger(number)||number<1||number>114)throw Error('Invalid reciter or surah');
+ const list=await catalogJson('https://api.mp3quran.net/v4/reciters?q='+encodeURIComponent(clean));
+ const candidates=Array.isArray(list?.data)?list.data:[];
+ const person=candidates.find(c=>sourceNormalize(c.name)===sourceNormalize(clean));
+ if(!person?.code)throw Error('This exact reciter is not available on MP3Quran v4');
+ const recs=await catalogJson('https://api.mp3quran.net/v4/recitations?reciter='+encodeURIComponent(person.code)+'&all=true');
+ const choices=Array.isArray(recs?.data)?recs.data:[];
+ const style=styleHint==='muallim'?'muallim':styleHint==='mujawwad'?'mujawwad':'';
+ const match=style?choices.find(r=>r.style===style):choices.find(r=>r.style==='murattal')||choices[0];
+ if(!match?.code)throw Error('Recitation edition missing');
+ const safeCode=String(match.code).split('/').map(encodeURIComponent).join('/');
+ if(!/^[-a-zA-Z0-9_/%]+$/.test(safeCode))throw Error('Unsafe recitation code');
+ const details=await catalogJson('https://api.mp3quran.net/v4/recitations/'+safeCode+'/surahs/'+number);
+ const url=details?.data?.files?.original?.url;
+ if(!url)throw Error('Surah audio not available in MP3Quran v4');
+ const u=new URL(url);
+ if(u.protocol!=='https:'||!(u.hostname==='mp3quran.net'||u.hostname.endsWith('.mp3quran.net')))throw Error('Untrusted audio host');
+ if(!/\.mp3(?:$|\?)/i.test(u.href))throw Error('Not an MP3 resource');
+ return {url:u.href,provider:'mp3-v4',credit:{text:'MP3Quran v4',url:'https://mp3quran.net'},reciterCode:person.code};
+}
 /** Resolve the next *different* source after a failed request or media decode. */
 async function fullAudio(id,chapter,usedProviders=[],usedUrls=[]){
  const info=fullReaders[id];if(!info)throw Error('Unknown reciter');
@@ -161,10 +215,20 @@ async function fullAudio(id,chapter,usedProviders=[],usedUrls=[]){
    return audio;
   }catch(e){errs.push(provider+': '+String(e.message||e));}
  }
+ // Namiq's authorized local manifest is the only approved source for this reciter.
+ if(id==='iq.namiq')throw new Error(errs.join('; ')||'لا يوجد تسجيل مرخّص لهذه السورة.');
+ if(!usedProviders.includes('mp3-v4'))try{
+  const hint=id==='eg.husary'?'muallim':id==='eg.minshawi'||id==='ar.abdulbasitmujawwad'?'mujawwad':'';
+  return await mp3V4Surah(info.names[0],chapter+1,hint);
+ }catch(e){errs.push('mp3-v4: '+String(e.message||e));}
  throw new Error(errs.join('; ')||'No audio source available');
 }
 /** The gallery never needs a network request just to list surahs. */
 async function discoverFullReader(id){
  if(!fullReaders[id])return null;
+ if(id==='iq.namiq'){
+  const manifest=await registeredNamiq();
+  return {...fullReaders[id],surahs:manifest.tracks,archiveCount:fullReaders[id].surahs.length,sourceStatus:manifest.reason};
+ }
  return fullReaders[id];
 }

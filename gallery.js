@@ -9,7 +9,9 @@
   for(const {b,name,type,r,i} of cards){
     name.textContent=label(i);
     const full=fullReaders[r[0]];
-    type.textContent=full ? (full.surahs.length ? trUi('تلاوة سورة كاملة · '+full.surahs.length+' سورة','Full surahs · '+full.surahs.length):trUi('افتح لعرض السور المتاحة','Open available surahs')) : trUi('تلاوة آية بآية · ١١٤ سورة','Verse by verse · 114 surahs');
+    type.textContent = r[0]==='iq.namiq'
+      ? trUi('46 سورة مفهرسة · التحقق من مصدر الصوت','46 indexed surahs · check audio source')
+      : full ? (full.surahs.length ? trUi('تلاوة سورة كاملة · '+full.surahs.length+' سورة','Full surahs · '+full.surahs.length):trUi('افتح لعرض السور المتاحة','Open available surahs')) : trUi('تلاوة آية بآية · ١١٤ سورة','Verse by verse · 114 surahs');
     b.setAttribute('aria-pressed',String(audioReader===i));
   }
   for(const h of root.querySelectorAll('.reciter-country-heading'))h.textContent=trUi(h.dataset.ar,h.dataset.en);
@@ -48,7 +50,15 @@
   if(fullReaders[id]){
    try{const info=await discoverFullReader(id);if(openedIndex!==i||!dialog.open)return;
     visibleSurahs=info.surahs;
-    status.textContent=trUi('التسجيلات المتاحة: ','Available recordings: ')+visibleSurahs.length;
+    status.textContent= id==='iq.namiq'
+      ? trUi('ملفات نامق المسجلة على الموقع: ','Namiq tracks published on this website: ')+visibleSurahs.length+' / '+info.archiveCount
+      : trUi('التسجيلات المتاحة: ','Available recordings: ')+visibleSurahs.length;
+    if(id==='iq.namiq'&&!visibleSurahs.length){
+      const note=document.createElement('p');note.className='reciter-unavailable';
+      note.textContent=trUi('المصدر السابق لم يتعرف على نامق مصطفى. هناك فهرس 46 سورة، لكنه لا يوفّر روابط صوتية صالحة لموقعنا. لا يمكن تشغيلها حتى تضاف ملفات مصرّح باستخدامها.','The previous audio service could not find Namiq Mustafa. A 46-surah index exists, but it is not a working audio source. Authorized audio files must be provided before playback can be offered.');
+      grid.append(note);
+      return;
+    }
    }catch(e){if(openedIndex!==i||!dialog.open)return;
     status.textContent=trUi('تعذر جلب الفهرس. تحقق من الإنترنت ثم أعد المحاولة.','Could not load the recording catalog. Check your connection and try again.');
     const retry=document.createElement('button');retry.type='button';retry.textContent=trUi('إعادة المحاولة','Retry');retry.onclick=()=>openCard(i);grid.append(retry);return;
@@ -112,5 +122,10 @@
   }catch{}
  }
  // Photos are optional and loaded only on user interaction to avoid API-rate exhaustion.
- for(const card of cards){card.b.addEventListener('focus',()=>{if(!card.img.dataset.requested){card.img.dataset.requested='1';void photo(card);}}, {once:true});}
+ const requestPhoto=card=>{if(!card.img.dataset.requested){card.img.dataset.requested='1';void photo(card);}};
+ for(const card of cards){card.b.addEventListener('focus',()=>requestPhoto(card),{once:true});}
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const card=cards.find(c=>c.b===e.target);if(card)requestPhoto(card);observer.unobserve(e.target);}}, {rootMargin:'180px'});
+  cards.forEach(c=>observer.observe(c.b));
+ }
 })();

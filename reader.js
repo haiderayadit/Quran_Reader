@@ -254,20 +254,17 @@ function renderAudio() {
   const currentChapter = configured ? clamp(state.chapter, 114) : audioChapter;
   const currentVerse = configured ? state.position + 1 : 1;
   const title = surahName(currentChapter);
-  const ayah = state.full ? trUi('سورة كاملة — دون مزامنة الآيات','Full surah — no verse timing') : trUi('الآية ', 'Ayah ') + formatNumber(currentVerse) + ' / ' +
+  const ayah = state.local ? trUi('ملف محلي · ','Local recording · ')+(state.localName||'') : state.full ? trUi('سورة كاملة — دون مزامنة الآيات','Full surah — no verse timing') : trUi('الآية ', 'Ayah ') + formatNumber(currentVerse) + ' / ' +
     formatNumber(SalahQuran[currentChapter].length);
-  $('audioSummary').textContent = title + ' · ' + reciterName(reciter);
-  $('miniTitle').textContent = title + ' · ' + reciterName(reciter);
-  $('position').textContent = ayah;
+  $('audioSummary').textContent = state.local ? trUi('تسجيل من جهازك','Local audio file') : title + ' · ' + reciterName(reciter);
   $('audioVerse').textContent = ayah;
-  $('mini').hidden = !configured;
   $('followRecitation').hidden = !configured || state.full;
-  for (const id of ['play', 'audioPlay']) {
+  for (const id of ['audioPlay']) {
     drawIcon($(id), state.active ? 'pause' : 'play');
     $(id).setAttribute('aria-label', state.active ? trUi('إيقاف مؤقت', 'Pause') : trUi('تشغيل', 'Play'));
   }
-  $('audioPrev').disabled = !configured || (currentChapter === 0 && currentVerse === 1);
-  $('next').disabled = $('audioNext').disabled = !configured ||
+  $('audioPrev').disabled = !configured || state.local || (currentChapter === 0 && currentVerse === 1);
+  $('audioNext').disabled = !configured || state.local ||
     (currentChapter === 113 && currentVerse === SalahQuran[113].length);
   $('repeat').setAttribute('aria-pressed', String(state.repeat === true));
   $('speed').value = String(state.speed ?? 1);
@@ -291,10 +288,11 @@ function renderAudio() {
     playing: trUi('التلاوة قيد التشغيل', 'Playing recitation'),
     downloaded: trUi('تلاوة من التنزيلات', 'Playing from downloads'),
     error: trUi('تعذّر تشغيل التلاوة. تحقق من الاتصال أو جرّب قارئاً آخر.', 'Could not play. Check your connection or try another reciter.'),
-    finished: trUi('اكتملت التلاوة', 'Recitation complete')
+    finished: trUi('اكتملت التلاوة', 'Recitation complete'),
+    local: trUi('تسجيل من جهازك', 'Local recording')
   };
-  if ($('playStatus').textContent !== (statuses[state.status] || '')) {
-    $('playStatus').textContent = (statuses[state.status] || '')+(state.status==='error'&&state.full ? trUi(' · يمكنك تجربة فحص الاتصال من قسم التلاوات.', ' · You can use the recitation diagnostics link.') : '');
+  if ($('playStatus').textContent !== (statuses[state.status] || trUi('اختر السورة والقارئ ثم اضغط تشغيل التلاوة المختارة', 'Select a surah and reciter, then tap Play selection'))) {
+    $('playStatus').textContent = (statuses[state.status] || trUi('اختر السورة والقارئ ثم اضغط تشغيل التلاوة المختارة', 'Select a surah and reciter, then tap Play selection'))+(state.status==='error'&&state.full ? trUi(' · يمكنك تجربة فحص الاتصال من قسم التلاوات.', ' · You can use the recitation diagnostics link.') : '');
   }
   markSounding();
 }
@@ -310,7 +308,7 @@ function syncPlayer() {
   renderAudio();
 }
 
-$('play').onclick = $('audioPlay').onclick = toggleAudio;
+$('audioPlay').onclick = toggleAudio;
 $('playSelection').onclick = () => startAudio(audioChapter, audioReader, 0);
 $('readPlay').onclick = () => {
   setReadingFollow(!$('singleAyah').checked, false);
@@ -318,7 +316,7 @@ $('readPlay').onclick = () => {
 };
 $('followRecitation').onclick = () => setReadingFollow(!followingRecitation);
 $('audioPrev').onclick = () => moveAudio(-1);
-$('next').onclick = $('audioNext').onclick = () => moveAudio(1);
+$('audioNext').onclick = () => moveAudio(1);
 $('repeat').onclick = () => { if (native) Player.repeat(!lastPlayback.repeat); };
 $('speed').onchange = () => { if (native) Player.speed(Number($('speed').value)); };
 $('sleep').onchange = () => { if (native) Player.sleep(Number($('sleep').value)); };
@@ -356,49 +354,10 @@ $('exegesis').ontoggle = () => {
 $('audioSurah').onchange = () => { audioChapter = Number($('audioSurah').value); renderAudio(); refreshDownload(); };
 $('audioReciter').onchange = () => { audioReader = Number($('audioReciter').value); updateAudioSurahOptions(); renderAudio(); refreshDownload(); }; 
 
-function range() {
-  return [reciters[audioReader][0], offsets[audioChapter] + 1, SalahQuran[audioChapter].length];
-}
-
 function refreshDownload() {
-  if (!downloadsAvailable) { $('download').disabled = true; $('downloadStatus').textContent = trUi('التنزيل الصوتي غير متاح في نسخة المتصفح الحالية.', 'Offline audio downloads are not available in this web version.'); return; }
-  const status = Downloads.status();
-  const selected = range();
-  const key = selected.join(':') + ':' + status;
-  if (key === lastDownloadKey) return;
-  lastDownloadKey = key;
-  const fields = status.split(':');
-  const busy = fields[0] === 'running';
-  const count = Downloads.count(...selected);
-  const full = count === selected[2];
-  $('remove').hidden = count === 0 || busy;
-  $('download').disabled = full && !busy;
-  $('download').textContent = busy ? trUi('إلغاء التنزيل', 'Cancel download')
-    : full ? trUi('السورة منزّلة', 'Surah downloaded')
-    : count ? trUi('استكمال التنزيل', 'Resume download') : trUi('تنزيل السورة', 'Download surah');
-  $('downloadStatus').textContent = busy ? downloadLabel + ' · ' + formatNumber(fields[1]) + ' / ' + formatNumber(fields[2])
-    : full ? trUi('التلاوة متاحة دون إنترنت.', 'Available offline.')
-    : status === 'error' ? trUi('توقف التنزيل. حاول مرة أخرى.', 'Download interrupted. Try again.')
-    : count ? formatNumber(count) + trUi(' آية محفوظة.', ' verses downloaded.') : '';
+  // The V5.1 download handler resolves an actual full-surah recording, not hundreds of verse snippets.
+  if (typeof window.QuranMediaActions?.refresh === 'function') window.QuranMediaActions.refresh();
 }
-
-$('download').onclick = () => {
-  if (!downloadsAvailable) return;
-  if (Downloads.status().startsWith('running:')) Downloads.cancel();
-  else {
-    downloadLabel = surahName(audioChapter) + ' · ' + reciterName(audioReader);
-    Downloads.start(...range());
-  }
-  lastDownloadKey = '';
-  refreshDownload();
-};
-
-$('remove').onclick = () => {
-  if (!downloadsAvailable || !confirm(trUi('حذف التلاوة المحفوظة لهذه السورة؟', 'Delete the downloaded recitation?'))) return;
-  Downloads.remove(...range());
-  lastDownloadKey = '';
-  refreshDownload();
-};
 
 chapterView();
 localizeReader();
@@ -409,4 +368,4 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshDownload();
 });
 if (native) setInterval(syncPlayer, 350);
-if (downloadsAvailable) setInterval(() => { if (!document.hidden) refreshDownload(); }, 850);
+

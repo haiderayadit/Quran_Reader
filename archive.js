@@ -1,6 +1,11 @@
+/* Local recordings use the same audio element and controls as every recitation. */
 'use strict';
-(()=>{const file=$('archiveFile'), audio=$('archiveAudio');let objectUrl;
-file.addEventListener('change',()=>{if(!file.files.length)return;audio.pause();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file.files[0]);audio.src=objectUrl;audio.hidden=false;$('archiveStatus').textContent=file.files[0].name;});
-audio.addEventListener('play',()=>Player.pause());
-setInterval(()=>{if(!audio.paused && JSON.parse(Player.state()).active)audio.pause();},150);
+(()=>{
+ const file=document.getElementById('archiveFile');
+ file?.addEventListener('change',()=>{
+  const chosen=file.files?.[0];if(!chosen)return;
+  Player.localFile(chosen);
+  document.getElementById('archiveStatus').textContent='الملف المختار: '+chosen.name+' · استخدم المشغل الموحد أعلى الصفحة';
+  document.getElementById('listen')?.scrollIntoView({block:'start',behavior:'smooth'});
+ });
 })();

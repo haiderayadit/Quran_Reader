@@ -28,6 +28,15 @@ async function audioMetadata(url){
 }
 async function check(id,row){
  const info=fullReaders[id];let visited=[],error='';
+ if(id==='iq.namiq'){
+  const catalog=await discoverFullReader(id);
+  if(!catalog.surahs.length){
+   row.state.textContent='⚠️ لا توجد ملفات صوت مسجلة على الموقع';row.state.className='bad';
+   row.detail.textContent='فهرس 46 سورة لا يكفي للتشغيل. Way2Quran لم يتعرف على القارئ. استخدم namiq-audio.json لملفات MP3 مصرّح باستخدامها.';
+   log.push(names[id]+' : UNCONFIGURED : no playable recording registered; archive index 46 only');
+   return;
+  }
+ }
  for(const source of info.providers){
   let audio;
   try{audio=await sourceAudio(id,info.surahs[0]-1,source);}
@@ -53,7 +62,7 @@ document.getElementById('run').addEventListener('click',async()=>{
  document.getElementById('status').textContent='اكتمل الفحص. انسخ النتائج إذا ظهرت مشاكل.';btn.disabled=false;
 });
 document.getElementById('copy').addEventListener('click',()=>{
- const txt='Quran Reader 4.0 Audio Diagnostics\n'+new Date().toISOString()+'\n'+log.join('\n');
+ const txt='Quran Reader 4.2 Audio Diagnostics\n'+new Date().toISOString()+'\n'+log.join('\n');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).catch(()=>window.prompt('انسخ النص',txt));
  else window.prompt('انسخ النص',txt);
 });

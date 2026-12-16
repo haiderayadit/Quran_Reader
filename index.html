@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://media.way2quran.com https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://media.way2quran.com https://way2quran.com https://*.way2quran.com https://mp3quran.net https://*.mp3quran.net https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com wss://*.workers.dev; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="description" content="ترتيل المصحف: قراءة القرآن الكريم والتفسير والاستماع إلى التلاوات">
   <meta name="author" content="حيدر النقاش">
   <meta name="copyright" content="حيدر النقاش — جميع الحقوق محفوظة">
-  <title>ترتيل المصحف · Quran Reader 4.1</title>
+  <title>ترتيل المصحف · Quran Reader 5.1</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -39,6 +39,11 @@
           <small data-en="Based on your device's date and time">بحسب تاريخ ووقت جهازك</small>
         </div>
       </div>
+      <div class="summary-item summary-online">
+        <span class="summary-label" data-en="Visitors online now">الزوار المتواجدون الآن</span>
+        <strong class="summary-value" id="onlineVisitors" aria-live="polite">—</strong>
+        <small id="onlineVisitorsStatus" data-en="Requires live presence service configuration">يحتاج تفعيل خدمة الحضور المباشر</small>
+      </div>
       <div class="summary-item summary-visits">
         <span class="summary-symbol" aria-hidden="true">◉</span>
         <div class="summary-content">
@@ -51,6 +56,13 @@
         </div>
       </div>
     </div>
+  </section>
+
+
+  <section class="season-banner" id="seasonBanner" hidden aria-label="الموسم الهجري الحالي">
+    <div class="season-symbol" id="seasonSymbol" aria-hidden="true">☾</div>
+    <div class="season-copy"><small id="seasonEyebrow">المواسم الإيمانية</small><h2 id="seasonTitle"></h2><p id="seasonDescription"></p><small id="seasonDisclaimer"></small></div>
+    <button type="button" id="seasonDismiss" aria-label="إخفاء البطاقة الموسمية" title="إخفاء البطاقة">×</button>
   </section>
 
   <section id="home" class="screen">
@@ -78,7 +90,7 @@
       <article class="panel daily">
         <div class="card-heading"><span class="motif" data-icon="star" aria-hidden="true"></span><h2 data-en="Verse of the day">آية اليوم</h2></div>
         <p id="dailyAyah" class="quran" lang="ar" dir="rtl"></p>
-        <div class="card-footer"><small id="dailyRef"></small><button id="dailyOpen" data-en="Open verse">افتح الآية</button></div>
+        <div class="card-footer"><small id="dailyRef"></small><div class="daily-actions"><button id="dailyShare" type="button" data-en="Share today's verse">مشاركة آية اليوم</button><button id="dailyOpen" data-en="Open verse">افتح الآية</button></div></div><p id="dailyShareStatus" role="status" aria-live="polite"></p>
       </article>
     </div>
   </section>
@@ -125,7 +137,7 @@
       <div class="audio-content">
         <p data-en="Now listening">الاستماع إلى التلاوة</p>
         <h3 id="audioSummary"></h3>
-        <p id="audioVerse" role="status"></p><p id="liveAyah" class="quran" dir="rtl"></p><audio id="quranNativeAudio" controls preload="none" aria-label="مشغل التلاوة" class="verified-audio"></audio><button id="ambientOpen" data-en="Full screen recitation">عرض الآية بملء الشاشة</button>
+        <p id="audioVerse" role="status"></p><p id="liveAyah" class="quran" dir="rtl"></p><p id="playStatus" class="inline-play-status" role="status" aria-live="polite">اختر السورة والقارئ ثم اضغط تشغيل التلاوة المختارة</p><audio id="quranNativeAudio" preload="metadata" aria-label="الصوت الخاص بالمشغل الموحد" hidden></audio><button id="ambientOpen" data-en="Full screen recitation">عرض الآية بملء الشاشة</button>
         <label for="seek" data-en="Playback position">موضع التشغيل</label>
         <input id="seek" type="range" value="0" min="0" max="1" disabled>
         <div class="seek-times"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
@@ -133,6 +145,12 @@
           <button id="audioPrev" class="icon-button" data-icon="previous" data-label-en="Previous ayah" aria-label="الآية السابقة"></button>
           <button id="audioPlay" class="icon-button play-main" data-icon="play" data-label-en="Play" aria-label="تشغيل"></button>
           <button id="audioNext" class="icon-button" data-icon="next" data-label-en="Next ayah" aria-label="الآية التالية"></button>
+        </div>
+        <div class="volume-control" role="group" aria-label="التحكم بمستوى الصوت">
+          <button id="volumeMute" type="button" aria-label="كتم الصوت" data-en="Mute audio">🔊</button>
+          <label for="volumeSlider" data-en="Volume">مستوى الصوت</label>
+          <input id="volumeSlider" type="range" min="0" max="100" step="1" value="80" aria-label="مستوى صوت التلاوة">
+          <output id="volumeValue" for="volumeSlider">80%</output>
         </div>
         <div class="audio-options">
           <button id="repeat" aria-pressed="false" data-en="Repeat ayah">كرّر الآية</button>
@@ -150,16 +168,16 @@
       <div class="actions">
         <button id="playSelection" class="primary" data-en="Play selection">شغّل التلاوة المختارة</button>
         <button id="download" data-en="Download surah">تنزيل السورة</button>
-        <button id="remove" data-en="Delete download" hidden>حذف التنزيل</button>
+        <button id="shareSurah" type="button" data-en="Share surah">مشاركة السورة</button>
       </div>
-      <p id="downloadStatus" role="status"></p><p class="audio-help"><a href="diagnostics.html" target="_blank" rel="noopener" data-en="Check recitation connection">فحص اتصال التلاوات العراقية</a></p>
+      <p id="downloadStatus" role="status" aria-live="polite"></p><a id="downloadSource" class="download-source" target="_blank" rel="noopener noreferrer" hidden>فتح ملف التلاوة من مصدره للحفظ</a><p id="shareStatus" role="status" aria-live="polite"></p><p class="audio-help"><a href="diagnostics.html" target="_blank" rel="noopener" data-en="Check recitation connection">فحص اتصال التلاوات العراقية</a></p>
     </div>
     <div class="panel archive-panel">
       <h3 data-en="Reciter gallery">مكتبة القراء المصورة</h3>
       <p data-en="Full recordings from external archives; verse timing is not available.">اضغط على اسم القارئ لعرض السور المتاحة، ثم اختر السورة لتشغيلها. قد تحتاج التسجيلات الكاملة إلى اتصال بالإنترنت.</p>
       <div id="reciterGallery" class="reciter-gallery"></div><p id="catalogCredit" role="status"></p>
       <label><span data-en="Play a recording from your device (no ayah synchronization)">تشغيل تسجيل من جهازك (دون مزامنة الآيات)</span><input id="archiveFile" type="file" accept="audio/*,.mp3,.opus,.m4a"></label>
-      <audio id="archiveAudio" controls preload="none" hidden></audio>
+      
       <p id="archiveStatus" role="status"></p>
     </div>
   </section>
@@ -259,19 +277,11 @@
     <p class="site-footer-brand" data-en="Quran Reader · Read · Listen · Reflect">ترتيل المصحف · اقرأ · استمع · تدبّر</p>
     <p class="site-copyright" id="siteCopyright" dir="auto">© 2026 حيدر النقاش — جميع الحقوق محفوظة</p>
     <p class="site-footer-license" data-en="Copyright applies to the website design and original code. Quran text, recitations, fonts and third-party content retain their respective licenses and rights.">تخص عبارة الحقوق تصميم الموقع وبرمجته الأصلية. يبقى النص القرآني والتلاوات والخطوط والمحتوى الخارجي خاضعاً لحقوق أصحابه وتراخيصهم.</p>
-    <span class="site-footer-version">Quran Reader V4.1</span>
+    <span class="site-footer-version">Quran Reader V5.1</span>
   </footer>
 </main>
 <aside class="dock">
-  <div id="mini" class="mini-player" hidden>
-    <button id="openAudio" data-go="listen" class="mini-title">
-      <span class="mini-art" data-icon="headphones" aria-hidden="true"></span>
-      <span><strong id="miniTitle"></strong><small id="position"></small></span>
-    </button>
-    <button id="play" class="icon-button" data-icon="play" data-label-en="Play" aria-label="تشغيل"></button>
-    <button id="next" class="icon-button" data-icon="next" data-label-en="Next ayah" aria-label="الآية التالية"></button>
-  </div>
-  <p id="playStatus" role="status"></p>
+
   <nav aria-label="التنقل الرئيسي" data-label-en="Main navigation">
     <button data-go="home"><span data-icon="home"></span><b data-en="Home">الرئيسية</b></button>
     <button data-go="reader"><span data-icon="book"></span><b data-en="Mushaf">المصحف</b></button>
@@ -292,7 +302,7 @@
 <script src="reader.js"></script>
 <script src="features.js"></script>
 
-<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js"></script><script src="archive.js"></script><script src="gallery.js"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js"></script><script src="site-meta.js"></script></body>
+<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js"></script><script src="archive.js"></script><script src="gallery.js"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js"></script><script src="site-meta.js"></script><script src="volume-control.js"></script><script src="media-actions.js"></script><script src="presence-config.js"></script><script src="presence.js"></script><script src="seasons.js"></script></body>
 </html>
 
 

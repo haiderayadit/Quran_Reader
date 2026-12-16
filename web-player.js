@@ -7,7 +7,8 @@ const Player=(()=>{
  const verseUrl=(r,c,v)=>folders[r]
   ?'https://everyayah.com/data/'+folders[r]+'/'+String(c+1).padStart(3,'0')+String(v+1).padStart(3,'0')+'.mp3'
   :'https://cdn.islamic.network/quran/audio/128/'+r+'/'+(offsets[c]+v+1)+'.mp3';
- let s={configured:false,active:false,chapter:0,position:0,reader:'ar.alafasy',repeat:false,single:false,full:false,speed:1,sleepUntil:0,status:'',credit:'',creditUrl:'',provider:'',errorDetail:''};
+ let localObjectUrl=null;
+ let s={local:false,localName:'',configured:false,active:false,chapter:0,position:0,reader:'ar.alafasy',repeat:false,single:false,full:false,speed:1,sleepUntil:0,status:'',credit:'',creditUrl:'',provider:'',errorDetail:''};
  let generation=0, timer,mediaTimer, resolving=false, retrying=false, playRequested=false;
  let usedProviders=[],usedUrls=[];
  const sourceName=p=>p==='mp3-static'||p==='mp3-api'?'MP3Quran':p==='way'?'Way2Quran':p;
@@ -50,7 +51,7 @@ const Player=(()=>{
  function failure(g,detail){
   if(g!==generation||s.status==='finished'||s.status==='tap')return;
   stopMediaTimeout();s.active=false;s.errorDetail=String(detail||'Audio unavailable');
-  if(s.full){
+  if(s.full&&!s.local){
    if(resolving){retrying=true;return;}
    s.status='loading';void begin(g);
   }else{s.status='error';}
@@ -64,6 +65,7 @@ const Player=(()=>{
  }
  function step(d){
   if(!s.configured)return;
+  if(s.local)return;
   if(s.full){
    const list=fullReciterSurahs(s.reader);
    const next=d>0?list.find(n=>n>s.chapter+1):list.toReversed?list.toReversed().find(n=>n<s.chapter+1):[...list].reverse().find(n=>n<s.chapter+1);
@@ -100,7 +102,7 @@ const Player=(()=>{
  const api={
   select(c,r,_offset,_count,v,_name,play,single=false){
    const full=!!fullReaders[r];
-   Object.assign(s,{configured:true,chapter:c,reader:r,position:full?0:v,single:full?true:single,full});
+   Object.assign(s,{configured:true,local:false,localName:'',chapter:c,reader:r,position:full?0:v,single:full?true:single,full});
    load(play);
   },
   state(){return JSON.stringify({...s,elapsed:Math.round((a.currentTime||0)*1000),duration:Number.isFinite(a.duration)?Math.round(a.duration*1000):0});},
@@ -108,6 +110,18 @@ const Player=(()=>{
   resume,step,repeat(v){s.repeat=!!v;},speed(v){s.speed=v;a.playbackRate=v;},
   seek(v){if(Number.isFinite(a.duration)&&a.duration>0)a.currentTime=v/1000;},
   sleep(v){if(timer)clearTimeout(timer);s.sleepUntil=v?Date.now()+v*60000:0;if(v)timer=setTimeout(()=>{api.pause();s.sleepUntil=0;},v*60000);},
+  localFile(file){
+    if(!(file instanceof File)||!file.size)return;
+    ++generation;stopMediaTimeout();playRequested=true;resolving=false;retrying=false;
+    a.pause();a.removeAttribute('src');a.load();
+    if(localObjectUrl)URL.revokeObjectURL(localObjectUrl);
+    localObjectUrl=URL.createObjectURL(file);
+    s={...s,configured:true,local:true,localName:file.name,full:true,single:true,active:false,status:'loading',provider:'local',credit:'ملف من الجهاز',creditUrl:'',errorDetail:''};
+    a.src=localObjectUrl;a.playbackRate=s.speed;a.load();annotate();
+    const g=generation;mediaTimeout(g);
+    a.play().catch(e=>{if(g!==generation)return;s.status=e?.name==='NotAllowedError'?'tap':'error';s.errorDetail=e?.message||'Failed to play local file';stopMediaTimeout();});
+  },
+  source(){return s.local?'':a.currentSrc||a.src;},
   appearance(){},url:verseUrl,key:verseUrl
  };
  if('mediaSession' in navigator){for(const [action,fn] of Object.entries({play:api.resume,pause:api.pause,nexttrack:()=>step(1),previoustrack:()=>step(-1),seekto:e=>api.seek(e.seekTime*1000)})){try{navigator.mediaSession.setActionHandler(action,fn);}catch{}}}

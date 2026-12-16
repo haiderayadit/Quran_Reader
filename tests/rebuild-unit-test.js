@@ -7,6 +7,7 @@ const names={
 };
 const fakeFetch=async url=>{
  requests.push(url);
+ if(url==='namiq-audio.json')return {ok:true,json:async()=>({version:1,reciter:'iq.namiq',tracks:[]})};
  let data;
  if(url.includes('/api/public/v1/reciters/')){
   const slug=decodeURIComponent(url.split('/').at(-1));
@@ -20,7 +21,7 @@ const fakeFetch=async url=>{
  return {ok:true,json:async()=>data};
 };
 (async()=>{
- const sandbox={fetch:fakeFetch,URL,AbortController,setTimeout,clearTimeout,console};
+ const sandbox={fetch:fakeFetch,URL,AbortController,setTimeout,clearTimeout,console,location:{href:'https://haiderayadit.github.io/Quran_Reader/'}};
  vm.createContext(sandbox);vm.runInContext(fs.readFileSync(__dirname+'/../catalog.js','utf8')+`
  this.api={fullReaders,discoverFullReader,fullAudio,sourceAudio,enumerateSurahs,sourceNormalize};`,sandbox);
  const c=sandbox.api;
@@ -28,20 +29,22 @@ const fakeFetch=async url=>{
  assert.equal(c.fullReaders['iq.ammar'].surahs.length,50);
  assert.equal(c.fullReaders['iq.nema'].surahs.length,114);
  assert.deepEqual(Array.from(c.fullReaders['iq.namiq'].surahs.slice(0,5)),[1,2,3,4,5]);
- assert.equal((await c.discoverFullReader('iq.namiq')).surahs.length,46);
- assert.equal(requests.length,0,'Opening list must be fully local');
+ assert.equal((await c.discoverFullReader('iq.namiq')).surahs.length,0);
+ assert.equal(requests.length,1,'Opening Namiq index checks the local audio manifest, not the network API');
  const nema=await c.fullAudio('iq.nema',0);
  assert.equal(nema.provider,'mp3-static');
  assert.equal(nema.url,'https://server8.mp3quran.net/namh/001.mp3');
  const raad=await c.fullAudio('ar.raadkurdi',17);
  assert.equal(raad.url,'https://server6.mp3quran.net/kurdi/018.mp3');
- assert.equal(requests.length,0,'Direct links must not require API');
+ assert.equal(requests.length,1,'Other reciters direct links must not require further API');
  const ammar=await c.fullAudio('iq.ammar',0);
  assert.equal(ammar.provider,'way');
  assert.equal(ammar.url,'https://media.way2quran.com/ammar-al-obaidi/hafs-an-asim/001.mp3');
- const namiq=await c.fullAudio('iq.namiq',0);
- assert.equal(namiq.provider,'way');
- assert.equal(namiq.url,'https://media.way2quran.com/namiq-mustafa/hafs-an-asim/001.mp3');
+ // On the live site Way2Quran did not recognize Namiq Mustafa.
+ // V4.2 deliberately refuses to invent a working audio URL.
+ assert.equal((await c.discoverFullReader('iq.namiq')).surahs.length,0);
+ try{await c.fullAudio('iq.namiq',0);assert.fail('Unregistered audio must not be playable');}
+ catch(e){assert.match(String(e.message),/لا يوجد تسجيل مرخّص/);}
  const farman=await c.fullAudio('ar.farmanshawani',0);
  assert.equal(farman.provider,'way');
  assert.equal(farman.url,'https://media.way2quran.com/farman-shawani/hafs-an-asim/001.mp3');
