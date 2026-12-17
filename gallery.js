@@ -5,9 +5,14 @@
  let openedIndex=-1, visibleSurahs=[];
  const cards=[];
  function label(i){return reciterName(i);}
+ function initialsOf(i){
+  const words=label(i).replace(/[()·]/g,' ').trim().split(/\s+/).filter(Boolean);
+  return words.slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ }
  function paint(){
-  for(const {b,name,type,r,i} of cards){
+  for(const {b,initials,name,type,r,i} of cards){
     name.textContent=label(i);
+    initials.textContent=initialsOf(i);
     const full=fullReaders[r[0]];
     type.textContent = r[0]==='iq.namiq'
       ? trUi('46 سورة مفهرسة · التحقق من مصدر الصوت','46 indexed surahs · check audio source')
@@ -96,36 +101,16 @@
    const i=reciters.findIndex(r=>r[0]===id);if(i<0)continue;
    const r=reciters[i];
    const b=document.createElement('button');b.type='button';b.className='reciter-card';
-   const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='reciter-placeholder.svg';
-   img.onerror=()=>{img.onerror=null;img.src='reciter-placeholder.svg';};
+   // V5.5: no photographs exist for these reciters, so the card shows initials in a circle
+   // instead of thirty-six copies of one placeholder image.
+   const initials=document.createElement('span');initials.className='reciter-initials';initials.setAttribute('aria-hidden','true');
    const name=document.createElement('strong');const type=document.createElement('small');
-   b.append(img,name,type);shelf.append(b);cards.push({b,img,name,type,r,i});b.onclick=()=>openCard(i);
+   b.append(initials,name,type);shelf.append(b);cards.push({b,initials,name,type,r,i});b.onclick=()=>openCard(i);
   }
  }
  paint();
  // Refresh labels after language changes without making any external requests.
  setInterval(paint,1400);
- // Optional verified photographs from the same recital catalog; a safe neutral
- // illustration remains when no image is available or a request fails.
- async function photo(card){
-  try{
-   const id=card.r[0], info=fullReaders[id];
-   if(info?.waySlug){
-    const data=await catalogJson(recitationApi+'/reciters/'+encodeURIComponent(info.waySlug));
-    const u=data?.data?.photoUrl;if(u&&new URL(u).protocol==='https:')card.img.src=u;
-   } else if(!info){
-    const q=encodeURIComponent(card.r[1].replace(/\s*\([^)]*\)/g,''));
-    const response=await catalogJson(recitationApi+'/reciters?q='+q);
-    const item=(response.data||[]).find(x=>sourceNormalize(x.nameAr)===sourceNormalize(card.r[1]));
-    const u=item?.photoUrl;if(u&&new URL(u).protocol==='https:')card.img.src=u;
-   }
-  }catch{}
- }
- // Photos are optional and loaded only on user interaction to avoid API-rate exhaustion.
- const requestPhoto=card=>{if(!card.img.dataset.requested){card.img.dataset.requested='1';void photo(card);}};
- for(const card of cards){card.b.addEventListener('focus',()=>requestPhoto(card),{once:true});}
- if('IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;const card=cards.find(c=>c.b===e.target);if(card)requestPhoto(card);observer.unobserve(e.target);}}, {rootMargin:'180px'});
-  cards.forEach(c=>observer.observe(c.b));
- }
+ // V5.5: the placeholder image and the optional photo lookup are gone; the cards
+ // carry initials only, and no external request is made for a reciter picture.
 })();

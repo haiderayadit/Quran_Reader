@@ -80,14 +80,11 @@
     (location.pathname === config.expectedPathPrefix ||
      location.pathname.startsWith(config.expectedPathPrefix + '/'));
   let visitState = published ? 'loading' : 'preview';
+  // V5.5: no loading or preview line sits under the badge; only a real failure says anything.
   function showVisitStatus() {
-    if (visitState === 'loaded') return;
-    if (visitState === 'preview') status.textContent = tr(
-      'يظهر العدد الحقيقي على موقع GitHub Pages المنشور',
-      'The live count appears on the published GitHub Pages site');
-    else if (visitState === 'error') status.textContent = tr(
-      'تعذّر تحميل إحصاءات الزيارات الآن', 'Visit count is temporarily unavailable');
-    else status.textContent = tr('جارٍ تحميل عدد الزيارات...', 'Loading visits...');
+    if (visitState !== 'error') { status.hidden = true; return; }
+    status.textContent = tr('تعذّر تحميل إحصاءات الزيارات الآن', 'Visit count is temporarily unavailable');
+    status.hidden = false;
   }
   lang?.addEventListener('change', showVisitStatus);
   showVisitStatus();

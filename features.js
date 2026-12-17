@@ -6,7 +6,7 @@
   const validIndex = n => Number.isInteger(n) && n >= 0 && n < total;
   const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
   const themes = ['day', 'night', 'midnight', 'black', 'system'];
-  const defaults = () => ({saved: {}, plan: null, review: {}, memory: 0, language: 'ar', font: 'normal', read: null});
+  const defaults = () => ({saved: {}, plan: null, review: {}, memory: 0, language: 'ar', font: 'normal', spacing: 'normal', read: null});
   const flat = SalahQuran.flatMap((items, chapter) => items.map((text, verse) => ({text, chapter, verse})));
   const labels = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent]);
   const accessible = [...document.querySelectorAll('[data-label-en]')].map(node => [node, node.getAttribute('aria-label')]);
@@ -25,6 +25,7 @@
     const next = defaults();
     next.language = value.language === 'en' ? 'en' : 'ar';
     next.font = ['normal', 'large', 'xl'].includes(value.font) ? value.font : 'normal';
+    next.spacing = ['normal', 'wide', 'wider'].includes(value.spacing) ? value.spacing : 'normal';
     next.read = validIndex(value.read) ? value.read : null;
     next.memory = validIndex(value.memory) ? value.memory : 0;
     if (isObject(value.saved)) {
@@ -61,6 +62,13 @@
       localStorage.setItem(key, JSON.stringify(state));
       return true;
     } catch {
+      // V5.5: drop the tafsir cache and retry before giving up on the user's own data.
+      try {
+        for (const name of Object.keys(localStorage)) if (name.startsWith('tafsir:')) localStorage.removeItem(name);
+        localStorage.removeItem('tafsir.index');
+        localStorage.setItem(key, JSON.stringify(state));
+        return true;
+      } catch {}
       alert(trUi('تعذّر الحفظ المحلي.', 'Local storage is unavailable.'));
       return false;
     }
@@ -196,14 +204,24 @@
     item.marked = !item.marked;
     updateSaved(index, item, item.marked ? trUi('حُفظت العلامة.', 'Bookmark saved.') : trUi('أُزيلت العلامة.', 'Bookmark removed.'));
   };
+  // V5.5: a 2000 character note needs a real textarea, not a one-line prompt.
+  let noteIndex = null;
   $('note').onclick = () => {
-    const index = current();
-    const item = state.saved[index] || {note: '', marked: false};
-    const entered = prompt(trUi('ملاحظتك الشخصية', 'Personal note'), item.note);
-    if (entered === null) return;
-    item.note = entered.trim().slice(0, 2000);
-    updateSaved(index, item, trUi('حُفظت الملاحظة.', 'Note saved.'));
+    noteIndex = current();
+    $('noteDialogRef').textContent = reference(noteIndex);
+    $('noteText').value = (state.saved[noteIndex] || {note: ''}).note;
+    $('noteDialog').returnValue = '';
+    $('noteDialog').showModal();
+    $('noteText').focus();
   };
+  $('noteDialog').addEventListener('close', () => {
+    if ($('noteDialog').returnValue !== 'save' || noteIndex === null) { noteIndex = null; return; }
+    const index = noteIndex;
+    noteIndex = null;
+    const item = state.saved[index] || {note: '', marked: false};
+    item.note = $('noteText').value.trim().slice(0, 2000);
+    updateSaved(index, item, trUi('حُفظت الملاحظة.', 'Note saved.'));
+  });
 
   function showSaved() {
     const box = $('savedList');
@@ -228,9 +246,30 @@
     }
   }
 
+  // V5.5: the Uthmani text spells common words differently from how people type them.
+  // Fold waw + superscript alef to alef (ٱلصَّلَوٰة -> الصلاة) before the diacritics are
+  // stripped, drop the standalone hamza (ٱلْقُرْءَان -> القران), and fold teh marbuta to heh.
   const normalize = value => value.normalize('NFKD')
+    .replace(/و\u0670/g, 'ا')
     .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff\u0640]/g, '')
-    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').toLowerCase().replace(/\s+/g, ' ').trim();
+    .replace(/[أإآٱ]/g, 'ا').replace(/ء/g, '').replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  // V5.5: a whole word outranks a substring, and a match that is only the basmala
+  // opening a surah ranks below every real match, so 112 basmalas stop flooding the top.
+  const basmala = normalize('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
+  const isLetter = char => !!char && /[\u0621-\u064a]/.test(char);
+
+  function rankVerse(text, query) {
+    const opening = text.startsWith(basmala) ? basmala.length : 0;
+    let best = 0;
+    for (let at = text.indexOf(query); at >= 0; at = text.indexOf(query, at + 1)) {
+      const whole = !isLetter(text[at - 1]) && !isLetter(text[at + query.length]);
+      const inOpening = at + query.length <= opening;
+      best = Math.max(best, (whole ? 2 : 1) + (inOpening ? 0 : 2));
+    }
+    return best;
+  }
 
   function search() {
     const query = normalize(standardDigits($('query').value));
@@ -249,14 +288,27 @@
       if (SalahQuran[c]?.[v] !== undefined) results = [offsets[c] + v];
     } else {
       if (!searchIndex) searchIndex = flat.map(item => normalize(item.text));
-      const matchesSurah = new Set(names.flatMap((name, i) => normalize(name).includes(query) ||
-        normalize(englishNames[i]).includes(query) || String(i + 1) === query ? [offsets[i]] : []));
-      for (const index of matchesSurah) results.push(index);
-      searchIndex.forEach((text, i) => {
-        if (!matchesSurah.has(i) && text.includes(query)) results.push(i);
+      const scored = [];
+      const matchedSurah = new Set();
+      names.forEach((name, i) => {
+        if (normalize(name).includes(query) || normalize(englishNames[i]).includes(query) || String(i + 1) === query) {
+          matchedSurah.add(offsets[i]);
+          scored.push({index: offsets[i], rank: 5});
+        }
       });
+      searchIndex.forEach((text, i) => {
+        if (matchedSurah.has(i)) return;
+        const rank = rankVerse(text, query);
+        if (rank) scored.push({index: i, rank});
+      });
+      scored.sort((a, b) => b.rank - a.rank || a.index - b.index);
+      results = scored.map(item => item.index);
     }
     $('searchStatus').textContent = trUi('النتائج: ', 'Results: ') + formatNumber(results.length);
+    if (!results.length) {
+      $('results').append(element('p', trUi('لا توجد نتائج. جرّب كلمة أقصر أو جزءاً من الكلمة.',
+        'No results. Try a shorter word or part of a word.'), 'empty-results'));
+    }
     showMore();
   }
 
@@ -278,8 +330,8 @@
     const plan = state.plan;
     const completed = plan?.done ?? 0;
     $('planProgress').value = completed;
-    $('planPercent').textContent = new Intl.NumberFormat(trUi('ar-IQ', 'en'), {style: 'percent', maximumFractionDigits: 1})
-      .format(completed / total);
+    // V5.5: build the percentage by hand; Intl percent formatting adds a bidi mark that renders as an empty box.
+    $('planPercent').textContent = formatNumber(Math.round(completed / total * 100)) + trUi('٪', '%');
     $('continuePlan').hidden = !plan || completed >= total;
     $('undoPlan').hidden = plan?.undo == null;
     const summary = $('planSummary');
@@ -400,7 +452,6 @@
     document.documentElement.dataset.theme = palette;
     $('themeChoice').value = theme;
     try { localStorage.setItem('theme', theme); } catch {}
-    if (native) Player.appearance(palette !== 'day', palette === 'black');
   }
 
   function localize() {
@@ -411,23 +462,41 @@
     for (const [node, ar] of accessible) node.setAttribute('aria-label', en ? node.dataset.labelEn : ar);
     exitFocus.textContent = trUi('إنهاء وضع التركيز', 'Exit focus mode');
     document.documentElement.dataset.font = state.font;
+    document.documentElement.dataset.spacing = state.spacing;
     $('lang').value = state.language;
     $('fontChoice').value = state.font;
+    $('spacingChoice').value = state.spacing;
     localizeReader();
     renderScreen();
   }
 
   $('lang').onchange = () => { state.language = $('lang').value; persist(); localize(); };
   $('fontChoice').onchange = () => { state.font = $('fontChoice').value; persist(); localize(); };
+  $('spacingChoice').onchange = () => { state.spacing = $('spacingChoice').value; persist(); localize(); };
   $('themeChoice').onchange = () => { theme = $('themeChoice').value; applyTheme(); };
-  $('night').onclick = () => { theme = document.documentElement.dataset.theme === 'day' ? 'night' : 'day'; applyTheme(); };
+  $('night').onclick = () => {
+    const palette = document.documentElement.dataset.theme === 'day' ? 'night' : 'day';
+    // V5.5: on "system", this tap is a temporary override; the stored choice stays "system".
+    if (theme === 'system') {
+      document.documentElement.dataset.theme = palette;
+      $('themeChoice').value = 'system';
+      return;
+    }
+    theme = palette;
+    applyTheme();
+  };
   systemTheme.addEventListener('change', () => { if (theme === 'system') applyTheme(); });
 
+  const hijriKey = 'quran4.hijri-day-adjustment';
+  const hijriChoice = () => {
+    try { const value = Number(localStorage.getItem(hijriKey)); return Number.isInteger(value) && value >= -2 && value <= 2 ? value : 0; }
+    catch { return 0; }
+  };
   $('exportData').onclick = () => {
     const field = $('backupText');
     field.hidden = false;
     field.readOnly = true;
-    field.value = JSON.stringify({version: 1, data: state, theme});
+    field.value = JSON.stringify({version: 1, data: state, theme, hijri: hijriChoice()});
     $('restoreConfirm').hidden = true;
     field.focus();
     field.select();
@@ -453,6 +522,12 @@
       state = data;
       if (themes.includes(parsed.theme)) theme = parsed.theme;
       if (!persist()) return;
+      const hijri = Number(parsed.hijri);
+      if (Number.isInteger(hijri) && hijri >= -2 && hijri <= 2) {
+        try { localStorage.setItem(hijriKey, String(hijri)); } catch {}
+        $('hijriAdjustment').value = String(hijri);
+        $('hijriAdjustment').dispatchEvent(new Event('change'));
+      }
       applyTheme();
       localize();
       $('backupStatus').textContent = trUi('تمت الاستعادة.', 'Backup restored.');

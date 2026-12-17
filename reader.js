@@ -59,6 +59,7 @@ try { restored = JSON.parse(localStorage.getItem('reading')) || {}; } catch {}
 let chapter = clamp(restored.chapter, 114);
 let reader = clamp(restored.reader, reciters.length);
 let verse = clamp(restored.verse, SalahQuran[chapter].length);
+let resumeScrollPending = verse > 0;
 let audioChapter = chapter;
 let audioReader = reader;
 let lastPlayback = {};
@@ -181,6 +182,28 @@ function setReadingFollow(enabled, scroll = true) {
   if (enabled && scroll) followPlayback(true);
 }
 
+// V5.5: the tafsir cache is capped so it can never fill the quota bookmarks need.
+const tafsirIndexKey = 'tafsir.index';
+const tafsirBudget = 400000; // characters of tafsir text, well inside a typical 5 MB quota
+function tafsirIndex() {
+  try { const list = JSON.parse(localStorage.getItem(tafsirIndexKey)); return Array.isArray(list) ? list : []; }
+  catch { return []; }
+}
+function tafsirStore(key, text) {
+  const index = tafsirIndex().filter(item => item && item.key !== key);
+  index.push({key, size: text.length});
+  let total = index.reduce((sum, item) => sum + item.size, 0);
+  while (index.length > 1 && total > tafsirBudget) {
+    const oldest = index.shift();
+    total -= oldest.size;
+    try { localStorage.removeItem(oldest.key); } catch {}
+  }
+  try {
+    localStorage.setItem(key, text);
+    localStorage.setItem(tafsirIndexKey, JSON.stringify(index));
+  } catch {}
+}
+
 async function explain() {
   if (!$('exegesis').open) return;
   const edition = $('edition').value;
@@ -204,7 +227,7 @@ async function explain() {
     if (typeof data.text !== 'string' || !data.text.trim()) throw Error('Tafsir text is missing');
     if (serial !== request) return;
     box.textContent = data.text;
-    try { localStorage.setItem(key, data.text); } catch {}
+    tafsirStore(key, data.text);
   } catch {
     if (serial === request) box.textContent = trUi(
       'التفسير غير متاح الآن. تحقق من الاتصال أو جرّب المصدر الآخر.',
@@ -216,19 +239,20 @@ async function explain() {
 
 function selectVerse(index, play, scroll = true) {
   if (index < 0 || index >= SalahQuran[chapter].length) return;
+  resumeScrollPending = false;
   verse = index;
   remember();
   highlight(scroll);
   if (play) startAudio(chapter, reader, verse);
 }
 
-function startAudio(selectedChapter, selectedReader, selectedVerse, single = false) {
+function startAudio(selectedChapter, selectedReader, selectedVerse, single = false, play = true) {
   if (!native) {
     $('playStatus').textContent = trUi('تشغيل التلاوة متاح داخل تطبيق Android.', 'Audio is available in the Android app.');
     return;
   }
   Player.select(selectedChapter, reciters[selectedReader][0], offsets[selectedChapter] + 1,
-    SalahQuran[selectedChapter].length, selectedVerse, names[selectedChapter], true, single);
+    SalahQuran[selectedChapter].length, selectedVerse, names[selectedChapter], play, single);
   syncPlayer();
 }
 
@@ -334,7 +358,8 @@ $('verses').onclick = event => {
   setReadingFollow(false);
   selectVerse(Number(button.dataset.index), false, false);
   setReadingFollow(!$('singleAyah').checked, false);
-  startAudio(chapter, reader, verse, $('singleAyah').checked);
+  // V5.5: tapping a verse selects it; the audio source is set when play is pressed.
+  startAudio(chapter, reader, verse, $('singleAyah').checked, false);
   document.dispatchEvent(new Event('reader-selection'));
 };
 $('surah').onchange = () => {
@@ -380,6 +405,18 @@ function refreshDownload() {
 chapterView();
 localizeReader();
 syncPlayer();
+
+// V5.5: after a reload, opening the mushaf should land on the saved verse the same way
+// the home resume card does. The reader starts hidden, so wait until it is shown.
+const readerScreen = $('reader');
+function resumeScroll() {
+  if (!resumeScrollPending || readerScreen.hidden) return;
+  resumeScrollPending = false;
+  if (followingRecitation) return; // recitation follow already positioned the reader
+  $('verses').children[verse]?.scrollIntoView({block: 'center'});
+}
+new MutationObserver(resumeScroll).observe(readerScreen, {attributes: true, attributeFilter: ['hidden']});
+resumeScroll();
 document.addEventListener('visibilitychange', () => {
   previousState = '';
   syncPlayer();

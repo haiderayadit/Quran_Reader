@@ -3,12 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://media.way2quran.com https://way2quran.com https://*.way2quran.com https://mp3quran.net https://*.mp3quran.net https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com https://api.mp3quran.net https://www.mp3quran.net wss://*.workers.dev; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com https://api.mp3quran.net; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self' https://media.way2quran.com https://way2quran.com https://*.way2quran.com https://mp3quran.net https://*.mp3quran.net https://hits.sh; connect-src 'self' https://cdn.jsdelivr.net https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://way2quran.com https://api.mp3quran.net https://www.mp3quran.net wss://*.workers.dev; media-src 'self' blob: https://cdn.islamic.network https://everyayah.com https://*.mp3quran.net https://mp3quran.net https://media.way2quran.com https://api.mp3quran.net; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="description" content="ترتيل المصحف: قراءة القرآن الكريم والتفسير والاستماع إلى التلاوات">
   <meta name="author" content="حيدر النقاش">
   <meta name="copyright" content="حيدر النقاش — جميع الحقوق محفوظة">
   <title>ترتيل المصحف · Quran Reader 5.2.1</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#12382b">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="preload" href="amiri.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=5.2.1">
+  <script src="theme-init.js?v=5.5.0"></script>
 </head>
 <body>
 <main>
@@ -17,47 +23,6 @@
     <div><h1 data-en="Quran Reader">ترتيل المصحف</h1><p data-en="Read · Listen · Reflect">اقرأ · استمع · تدبّر</p></div>
     <button id="night" class="icon-button" data-icon="moon" data-label-en="Switch light or dark theme" aria-label="تبديل المظهر الفاتح والداكن"></button>
   </header>
-  <section class="site-summary" aria-label="التاريخ وإحصاءات الموقع" data-label-en="Date and site visits">
-    <div class="summary-heading">
-      <span class="summary-spark" aria-hidden="true">✦</span>
-      <p data-en="Today with the Holy Quran">اليوم مع القرآن الكريم</p>
-    </div>
-    <div class="summary-grid">
-      <div class="summary-item">
-        <span class="summary-symbol" aria-hidden="true">☾</span>
-        <div class="summary-content">
-          <span class="summary-label" data-en="Hijri date">التاريخ الهجري</span>
-          <time class="summary-value" id="hijriDate" aria-live="off">جارٍ حساب التاريخ...</time>
-          <small id="hijriNote" data-en="Umm al-Qura calendar · Local moon sighting can differ">تقويم أم القرى · قد يختلف حسب رؤية الهلال المحلية</small>
-        </div>
-      </div>
-      <div class="summary-item">
-        <span class="summary-symbol" aria-hidden="true">▣</span>
-        <div class="summary-content">
-          <span class="summary-label" data-en="Gregorian date">التاريخ الميلادي</span>
-          <time class="summary-value" id="gregorianDate" aria-live="off">جارٍ حساب التاريخ...</time>
-          <small data-en="Based on your device's date and time">بحسب تاريخ ووقت جهازك</small>
-        </div>
-      </div>
-      <div class="summary-item summary-online">
-        <span class="summary-label" data-en="Visitors online now">الزوار المتواجدون الآن</span>
-        <strong class="summary-value" id="onlineVisitors" aria-live="polite">—</strong>
-        <small id="onlineVisitorsStatus" data-en="Requires live presence service configuration">يحتاج تفعيل خدمة الحضور المباشر</small>
-      </div>
-      <div class="summary-item summary-visits">
-        <span class="summary-symbol" aria-hidden="true">◉</span>
-        <div class="summary-content">
-          <span class="summary-label" data-en="Website visits">زيارات الموقع</span>
-          <div class="summary-visitor-wrap" aria-live="off">
-            <img id="siteVisitsBadge" class="summary-visitor-badge" alt="عداد زيارات الموقع" data-label-en="Website visit counter" width="118" height="22" decoding="async" referrerpolicy="no-referrer" hidden>
-            <span class="summary-visitor-status" id="siteVisitsStatus" data-en="The counter activates on the published site">يُفعَّل العداد على الموقع المنشور</span>
-          </div>
-          <small data-en="Page visits since counter activation, not unique people">زيارات الصفحة منذ تفعيل العداد، وليست أشخاصاً فريدين</small>
-        </div>
-      </div>
-    </div>
-  </section>
-
 
   <section class="season-banner" id="seasonBanner" hidden aria-label="الموسم الهجري الحالي">
     <div class="season-symbol" id="seasonSymbol" aria-hidden="true">☾</div>
@@ -66,6 +31,41 @@
   </section>
 
   <section id="home" class="screen">
+    <section class="site-summary" aria-label="التاريخ وإحصاءات الموقع" data-label-en="Date and site visits">
+      <div class="summary-heading">
+        <span class="summary-spark" aria-hidden="true">✦</span>
+        <p data-en="Today with the Holy Quran">اليوم مع القرآن الكريم</p>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-symbol" aria-hidden="true">☾</span>
+          <div class="summary-content">
+            <span class="summary-label" data-en="Hijri date">التاريخ الهجري</span>
+            <time class="summary-value" id="hijriDate" aria-live="off">جارٍ حساب التاريخ...</time>
+            <small id="hijriNote" data-en="Umm al-Qura calendar · Local moon sighting can differ">تقويم أم القرى · قد يختلف حسب رؤية الهلال المحلية</small>
+          </div>
+        </div>
+        <div class="summary-item">
+          <span class="summary-symbol" aria-hidden="true">▣</span>
+          <div class="summary-content">
+            <span class="summary-label" data-en="Gregorian date">التاريخ الميلادي</span>
+            <time class="summary-value" id="gregorianDate" aria-live="off">جارٍ حساب التاريخ...</time>
+            <small data-en="Based on your device's date and time">بحسب تاريخ ووقت جهازك</small>
+          </div>
+        </div>
+        <div class="summary-item summary-visits">
+          <span class="summary-symbol" aria-hidden="true">◉</span>
+          <div class="summary-content">
+            <span class="summary-label" data-en="Website visits">زيارات الموقع</span>
+            <div class="summary-visitor-wrap" aria-live="off">
+              <img id="siteVisitsBadge" class="summary-visitor-badge" alt="عداد زيارات الموقع" data-label-en="Website visit counter" width="118" height="22" decoding="async" referrerpolicy="no-referrer" hidden>
+              <span class="summary-visitor-status" id="siteVisitsStatus" data-en="The counter activates on the published site" hidden></span>
+            </div>
+            <small data-en="Page visits since counter activation, not unique people">زيارات الصفحة منذ تفعيل العداد، وليست أشخاصاً فريدين</small>
+          </div>
+        </div>
+      </div>
+    </section>
     <div class="dashboard">
       <article class="hero">
         <div class="hero-copy">
@@ -242,6 +242,7 @@
         <label><span data-en="Interface language">لغة الواجهة</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
         <label><span data-en="Theme">المظهر</span><select id="themeChoice"><option value="day" data-en="Ivory · Light">عاجي · فاتح</option><option value="night" data-en="Emerald · Dark">زمردي · داكن</option><option value="midnight" data-en="Midnight blue">أزرق ليلي</option><option value="black">AMOLED</option><option value="system" data-en="System">مظهر النظام</option></select></label>
         <label><span data-en="Quran text size">حجم خط المصحف</span><select id="fontChoice"><option value="normal" data-en="Standard">عادي</option><option value="large" data-en="Large">كبير</option><option value="xl" data-en="Extra large">كبير جداً</option></select></label>
+        <label><span data-en="Line spacing">تباعد الأسطر</span><select id="spacingChoice"><option value="normal" data-en="Standard">عادي</option><option value="wide" data-en="Wide">واسع</option><option value="wider" data-en="Widest">واسع جداً</option></select></label>
       </div>
     </div>
     <div class="panel">
@@ -290,19 +291,27 @@
     <button data-go="settings"><span data-icon="settings"></span><b data-en="More">المزيد</b></button>
   </nav>
 </aside>
-<script src="quran.js?v=5.2.1"></script>
-<script src="surah-names.js?v=5.2.1"></script>
-<script src="icons.js?v=5.2.1"></script>
+<script src="quran.js?v=5.2.1" defer></script>
+<script src="surah-names.js?v=5.2.1" defer></script>
+<script src="icons.js?v=5.2.1" defer></script>
 <dialog id="surahDialog" class="surah-dialog" aria-labelledby="surahDialogTitle">
   <div class="surah-dialog-head"><div><h2 id="surahDialogTitle">السور المتاحة</h2><p id="surahDialogStatus" role="status"></p></div><button id="surahDialogClose" type="button" aria-label="إغلاق">✕</button></div>
   <label class="surah-dialog-search"><span data-en="Search surahs">ابحث عن سورة</span><input id="surahDialogSearch" type="search" placeholder="اسم السورة أو رقمها" autocomplete="off"></label>
   <div id="surahDialogGrid" class="surah-choice-grid"></div>
 </dialog>
-<script src="catalog.js?v=5.2.1"></script><script src="web-player.js?v=5.4.0"></script>
-<script src="reader.js?v=5.4.0"></script>
-<script src="features.js?v=5.2.1"></script>
+<script src="catalog.js?v=5.2.1" defer></script><script src="web-player.js?v=5.4.0" defer></script>
+<script src="reader.js?v=5.5.0" defer></script>
+<script src="features.js?v=5.5.0" defer></script>
 
-<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js?v=5.2.1"></script><script src="archive.js?v=5.2.1"></script><script src="gallery.js?v=5.2.1"></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js?v=5.2.1"></script><script src="site-meta.js?v=5.2.1"></script><script src="volume-control.js?v=5.2.1"></script><script src="media-actions.js?v=5.2.1"></script><script src="presence-config.js?v=5.3.0"></script><script src="presence.js?v=5.3.0"></script><script src="seasons.js?v=5.2.1"></script></body>
+<dialog id="noteDialog" class="surah-dialog note-dialog" aria-labelledby="noteDialogTitle">
+  <form method="dialog">
+    <h2 id="noteDialogTitle" data-en="Personal note">ملاحظتك الشخصية</h2>
+    <p id="noteDialogRef"></p>
+    <textarea id="noteText" rows="6" maxlength="2000" dir="auto" aria-labelledby="noteDialogTitle"></textarea>
+    <div class="note-dialog-actions"><button value="cancel" data-en="Cancel">إلغاء</button><button value="save" data-en="Save note">حفظ الملاحظة</button></div>
+  </form>
+</dialog>
+<dialog id="ambient"><div class="ambient-inner"><button id="ambientClose" aria-label="Close">×</button><div id="ambientRef"></div><div id="ambientText" class="quran" dir="rtl"></div><div id="ambientReader"></div><div class="ambient-controls"><button id="ambientPrev">⏮</button><button id="ambientPlay">▶</button><button id="ambientNext">⏭</button><button id="ambientFull">⛶</button></div><small id="ambientStatus"></small></div></dialog><script src="ambient.js?v=5.2.1" defer></script><script src="archive.js?v=5.2.1" defer></script><script src="gallery.js?v=5.2.1" defer></script><button id="scrollTopButton" class="scroll-top" type="button" aria-label="الصعود إلى الأعلى" title="الصعود إلى الأعلى" hidden>↑</button><script src="scroll-top.js?v=5.2.1" defer></script><script src="site-meta.js?v=5.2.1" defer></script><script src="volume-control.js?v=5.2.1" defer></script><script src="media-actions.js?v=5.2.1" defer></script><script src="seasons.js?v=5.2.1" defer></script><script src="sw-register.js?v=5.5.0" defer></script></body>
 </html>
 
 

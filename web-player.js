@@ -126,7 +126,11 @@ const Player=(()=>{
   select(c,r,_offset,_count,v,_name,play,single=false){
    clearNext();const full=!!fullReaders[r];
    Object.assign(s,{configured:true,local:false,localName:'',chapter:c,reader:r,position:full?0:v,single:full?true:single,full});
-   load(play);
+   if(play){load(true);return;}
+   // V5.5: choosing a verse must not fetch audio. The source is set when play is pressed.
+   ++generation;resolving=false;retrying=false;playRequested=false;stopMediaTimeout();
+   a.pause();if(a.getAttribute('src')){a.removeAttribute('src');a.load();}
+   s.active=false;s.status='';s.provider='';s.credit='';s.creditUrl='';s.errorDetail='';
   },
   state(){return JSON.stringify({...s,elapsed:Math.round((a.currentTime||0)*1000),duration:Number.isFinite(a.duration)?Math.round(a.duration*1000):0});},
   pause(){playRequested=false;a.pause();s.active=false;if(s.status==='playing')s.status='paused';},
@@ -145,7 +149,7 @@ const Player=(()=>{
     a.play().catch(e=>{if(g!==generation)return;s.status=e?.name==='NotAllowedError'?'tap':'error';s.errorDetail=e?.message||'Failed to play local file';stopMediaTimeout();});
   },
   source(){return s.local?'':a.currentSrc||a.src;},
-  appearance(){},url:verseUrl,key:verseUrl
+  url:verseUrl,key:verseUrl
  };
  if('mediaSession' in navigator){for(const [action,fn] of Object.entries({play:api.resume,pause:api.pause,nexttrack:()=>step(1),previoustrack:()=>step(-1),seekto:e=>api.seek(e.seekTime*1000)})){try{navigator.mediaSession.setActionHandler(action,fn);}catch{}}}
  return api;
